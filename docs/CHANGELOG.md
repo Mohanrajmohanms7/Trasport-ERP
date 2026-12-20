@@ -6,7 +6,12 @@ module documents listed in [`README.md`](README.md).
 
 | Next Flyway migration | **V93** |
 |---|---|
-| Latest migration on `main` | V88 (payroll wheel-count slabs) |
+| Latest migration on `main` | V92 (role module permissions) |
+
+## 2026-12-20
+- **Fix: User Roles & Permissions guards and UI reliability** (no migration)
+  - Backend: core roles (`SUPER_ADMIN`, `COMPANY_ADMIN`, `DRIVER`) cannot be deleted or deactivated; deleting a role still assigned to users is refused with a clear message; deactivating a user or changing their roles bumps `tokenVersion` to end existing sessions immediately; `CustomUserDetailsService` status check is now case-insensitive (matching `JwtAuthenticationFilter`).
+  - Frontend (`Users & Roles`): shows error/success notifications on user and role create/update/delete; preserves extra roles when editing multi-role users (and shows `+N` badge); refreshes `PermissionStore` immediately after saving/resetting permissions; labels the legacy `Roles & Matrix` tab to point admins to the enforced `Permissions` tab.
 
 ## 2026-11-10
 - **Fix: driver "Create login" failed with "The DRIVER role is missing"** for companies onboarded before the Driver App: the company's DRIVER role is now created automatically; onboarding creates it for new companies (no migration)

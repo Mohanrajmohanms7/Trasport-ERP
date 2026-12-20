@@ -12,7 +12,12 @@ import java.util.List;
 public class RoleService {
 
     @Autowired
-    private AppRoleRepository roleRepository;
+    private com.transport.erp.repository.AppRoleRepository roleRepository;
+
+    @Autowired
+    private com.transport.erp.repository.AppUserRepository userRepository;
+
+    private static final java.util.Set<String> PROTECTED_ROLE_CODES = java.util.Set.of("SUPER_ADMIN", "COMPANY_ADMIN", "DRIVER");
 
     @Autowired
     private TenantAccessService tenantAccess;
@@ -86,10 +91,24 @@ public class RoleService {
     public AppRole updateRole(Long id, AppRole roleDetails, String updatedByUsername) {
         AppRole existingRole = getRoleById(id);
 
+        if (PROTECTED_ROLE_CODES.contains(existingRole.getCode())
+                && roleDetails.getStatus() != null
+                && !"ACTIVE".equalsIgnoreCase(roleDetails.getStatus())) {
+            throw new com.transport.erp.exception.BusinessValidationException(
+                    "Core Role Protected",
+                    "ROLE_PROTECTED",
+                    "The " + existingRole.getCode() + " role cannot be deactivated.",
+                    "Keep core system roles active.");
+        }
+
         existingRole.setName(roleDetails.getName());
         existingRole.setDescription(roleDetails.getDescription());
-        existingRole.setStatus(roleDetails.getStatus());
-        existingRole.setPermissions(roleDetails.getPermissions());
+        if (roleDetails.getStatus() != null && !roleDetails.getStatus().isBlank()) {
+            existingRole.setStatus(roleDetails.getStatus());
+        }
+        if (roleDetails.getPermissions() != null) {
+            existingRole.setPermissions(roleDetails.getPermissions());
+        }
         existingRole.setUpdatedBy(updatedByUsername);
 
         AppRole updatedRole = roleRepository.save(existingRole);
@@ -104,6 +123,21 @@ public class RoleService {
     @Transactional
     public void deleteRole(Long id, String deletedByUsername) {
         AppRole role = getRoleById(id);
+        if (PROTECTED_ROLE_CODES.contains(role.getCode())) {
+            throw new com.transport.erp.exception.BusinessValidationException(
+                    "Core Role Protected",
+                    "ROLE_PROTECTED",
+                    "The " + role.getCode() + " role cannot be deleted.",
+                    "Core roles are required for access control and logins.");
+        }
+        long assignedUsers = userRepository.countActiveUsersByRoleId(role.getId());
+        if (assignedUsers > 0) {
+            throw new com.transport.erp.exception.BusinessValidationException(
+                    "Role In Use",
+                    "ROLE_IN_USE",
+                    assignedUsers + " user(s) are still assigned to " + role.getCode() + ".",
+                    "Reassign those users to another role before deleting this role.");
+        }
         role.setIsDeleted(true);
         role.setUpdatedBy(deletedByUsername);
         roleRepository.save(role);

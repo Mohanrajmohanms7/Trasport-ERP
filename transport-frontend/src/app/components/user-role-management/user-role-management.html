@@ -71,7 +71,7 @@
                     <td class="p-4">
                       @if (user.roles && user.roles.length > 0) {
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/30 uppercase tracking-wide">
-                          {{ user.roles[0].name }}
+                          {{ user.roles[0].name }}@if (user.roles.length > 1) { +{{ user.roles.length - 1 }} }
                         </span>
                       } @else {
                         <span class="text-slate-400 text-xs">-</span>
@@ -192,8 +192,8 @@
             <!-- Permission Matrix Checkboxes Grid (Right column) -->
             <div class="xl:col-span-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
               <div>
-                <h3 class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Functional Authorization Matrix (Permission Matrix)</h3>
-                <p class="text-[10px] text-slate-500 mt-1">Assign fine-grained capabilities directly to roles. Updates sync immediately.</p>
+                <h3 class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Functional Authorization Matrix (Legacy Metadata)</h3>
+                <p class="text-[11px] text-amber-700 dark:text-amber-400 mt-1">Note: To restrict what a role can actually view, add, edit, delete, or approve on the server, use the <strong>Permissions</strong> tab.</p>
               </div>
 
               <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
