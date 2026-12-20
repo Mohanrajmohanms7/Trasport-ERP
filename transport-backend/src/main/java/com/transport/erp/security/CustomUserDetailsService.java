@@ -27,7 +27,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new User(
                 user.getUsername(),
                 user.getPassword(),
-                "ACTIVE".equals(user.getStatus()), // enabled
+                "ACTIVE".equalsIgnoreCase(user.getStatus()), // enabled
                 true, // accountNonExpired
                 true, // credentialsNonExpired
                 true, // accountNonLocked

@@ -138,13 +138,20 @@ public class UserService {
         existingUser.setName(userDetails.getName());
         existingUser.setEmail(userDetails.getEmail());
         existingUser.setPhone(userDetails.getPhone());
+        String previousStatus = existingUser.getStatus();
         if (userDetails.getStatus() != null && !"ACTIVE".equalsIgnoreCase(userDetails.getStatus())) {
             assertNotLockingOut(existingUser, "deactivate");
         }
         if ("ACTIVE".equalsIgnoreCase(userDetails.getStatus()) && !"ACTIVE".equalsIgnoreCase(existingUser.getStatus()) && !driverOnly(existingUser)) {
             planLimits.assertCanAdd(existingUser.getCompanyId(), PlanLimitService.Kind.USERS);
         }
-        existingUser.setStatus(userDetails.getStatus());
+        boolean deactivated = "ACTIVE".equalsIgnoreCase(previousStatus)
+                && userDetails.getStatus() != null
+                && !"ACTIVE".equalsIgnoreCase(userDetails.getStatus());
+        if (userDetails.getStatus() != null && !userDetails.getStatus().isBlank()) {
+            existingUser.setStatus(userDetails.getStatus());
+        }
+        boolean rolesChanged = false;
         if (userDetails.getRoles() != null) {
             String me = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() != null
                     ? org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName() : null;
@@ -161,7 +168,11 @@ public class UserService {
                         existingUser.getUsername() + " is the only Company Admin of this company.",
                         "Give another user the Company Admin role first.");
             }
+            rolesChanged = !oldIds.equals(newIds);
             existingUser.setRoles(newRoles);
+        }
+        if (deactivated || rolesChanged) {
+            existingUser.setTokenVersion((existingUser.getTokenVersion() == null ? 0 : existingUser.getTokenVersion()) + 1);
         }
         existingUser.setDescription(userDetails.getDescription());
         existingUser.setUpdatedBy(updatedByUsername);

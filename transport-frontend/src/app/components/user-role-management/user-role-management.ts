@@ -1,4 +1,5 @@
 import { FfNotificationService } from '../../shared-ui/infrastructure/services/ff-notification.service';
+import { PermissionStore } from '../../shared/permissions/permission-store.service';
 import { HttpClient } from '@angular/common/http';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
@@ -67,7 +68,7 @@ export class UserRoleManagementComponent implements OnInit {
     this.permBusy.set(true);
     const rows = g.modules.map((m: any) => ({ module: m.module, view: m.view, add: m.add, edit: m.edit, delete: m.delete, approve: m.approve }));
     this.permHttp.put<any>(`/api/v1/role-permissions/${encodeURIComponent(this.permRole())}`, rows).subscribe({
-      next: r => { this.permBusy.set(false); this.permGrid.set(r?.data); this.notifyPerm('Permissions saved for ' + this.permRole(), true); },
+      next: r => { this.permBusy.set(false); this.permGrid.set(r?.data); this.permStore.load(); this.notifyPerm('Permissions saved for ' + this.permRole(), true); },
       error: e => { this.permBusy.set(false); this.notifyPerm(e?.error?.errors?.[0] || e?.error?.message || 'Could not save', false); }
     });
   }
@@ -75,12 +76,16 @@ export class UserRoleManagementComponent implements OnInit {
     if (this.permBusy()) return;
     this.permBusy.set(true);
     this.permHttp.delete<any>(`/api/v1/role-permissions/${encodeURIComponent(this.permRole())}`).subscribe({
-      next: r => { this.permBusy.set(false); this.permGrid.set(r?.data); this.notifyPerm(this.permRole() + ' has full access again', true); },
+      next: r => { this.permBusy.set(false); this.permGrid.set(r?.data); this.permStore.load(); this.notifyPerm(this.permRole() + ' has full access again', true); },
       error: e => { this.permBusy.set(false); this.notifyPerm(e?.error?.errors?.[0] || e?.error?.message || 'Could not reset', false); }
     });
   }
   private permToast = inject(FfNotificationService);
+  private permStore = inject(PermissionStore);
   private notifyPerm(msg: string, ok: boolean): void { if (ok) this.permToast.success(msg); else this.permToast.error(msg); }
+  private errMsg(e: any, fallback: string): string {
+    return e?.error?.errors?.[0] || e?.error?.message || fallback;
+  }
 
   private userRoleService = inject(UserRoleService);
   private fb = inject(FormBuilder);
@@ -195,8 +200,13 @@ export class UserRoleManagementComponent implements OnInit {
     if (this.userForm.invalid) return;
     const val = this.userForm.value;
     const userObj = this.editingUser();
-    const selectedRoleId = val.roleId;
-    const userRoles = selectedRoleId ? [{ id: Number(selectedRoleId) }] : [];
+    const selectedRoleId = val.roleId ? Number(val.roleId) : null;
+    // Preserve any additional roles beyond the primary dropdown selection so multi-role users aren't stripped.
+    const extraRoles = (userObj?.roles || [])
+      .slice(1)
+      .filter(r => r.id != null && Number(r.id) !== selectedRoleId)
+      .map(r => ({ id: Number(r.id) }));
+    const userRoles = selectedRoleId ? [{ id: selectedRoleId }, ...extraRoles] : extraRoles;
 
     const payload = {
       ...val,
@@ -204,14 +214,22 @@ export class UserRoleManagementComponent implements OnInit {
     };
 
     if (userObj && userObj.id) {
-      this.userRoleService.updateUser(userObj.id, payload).subscribe(() => {
-        this.loadUsers();
-        this.showUserEditor.set(false);
+      this.userRoleService.updateUser(userObj.id, payload).subscribe({
+        next: () => {
+          this.loadUsers();
+          this.showUserEditor.set(false);
+          this.notifyPerm('User updated.', true);
+        },
+        error: e => this.notifyPerm(this.errMsg(e, 'Could not update user.'), false)
       });
     } else {
-      this.userRoleService.createUser(payload).subscribe(() => {
-        this.loadUsers();
-        this.showUserEditor.set(false);
+      this.userRoleService.createUser(payload).subscribe({
+        next: () => {
+          this.loadUsers();
+          this.showUserEditor.set(false);
+          this.notifyPerm('User created.', true);
+        },
+        error: e => this.notifyPerm(this.errMsg(e, 'Could not create user.'), false)
       });
     }
   }
@@ -227,7 +245,13 @@ export class UserRoleManagementComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed && user.id) {
-        this.userRoleService.deleteUser(user.id).subscribe(() => this.loadUsers());
+        this.userRoleService.deleteUser(user.id).subscribe({
+          next: () => {
+            this.loadUsers();
+            this.notifyPerm('User deleted.', true);
+          },
+          error: e => this.notifyPerm(this.errMsg(e, 'Could not delete user.'), false)
+        });
       }
     });
   }
@@ -250,14 +274,22 @@ export class UserRoleManagementComponent implements OnInit {
     const roleObj = this.editingRole();
 
     if (roleObj && roleObj.id) {
-      this.userRoleService.updateRole(roleObj.id, val).subscribe(() => {
-        this.loadRoles();
-        this.showRoleEditor.set(false);
+      this.userRoleService.updateRole(roleObj.id, val).subscribe({
+        next: () => {
+          this.loadRoles();
+          this.showRoleEditor.set(false);
+          this.notifyPerm('Role updated.', true);
+        },
+        error: e => this.notifyPerm(this.errMsg(e, 'Could not update role.'), false)
       });
     } else {
-      this.userRoleService.createRole(val).subscribe(() => {
-        this.loadRoles();
-        this.showRoleEditor.set(false);
+      this.userRoleService.createRole(val).subscribe({
+        next: () => {
+          this.loadRoles();
+          this.showRoleEditor.set(false);
+          this.notifyPerm('Role created.', true);
+        },
+        error: e => this.notifyPerm(this.errMsg(e, 'Could not create role.'), false)
       });
     }
   }
@@ -273,7 +305,13 @@ export class UserRoleManagementComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed && role.id) {
-        this.userRoleService.deleteRole(role.id).subscribe(() => this.loadRoles());
+        this.userRoleService.deleteRole(role.id).subscribe({
+          next: () => {
+            this.loadRoles();
+            this.notifyPerm('Role deleted.', true);
+          },
+          error: e => this.notifyPerm(this.errMsg(e, 'Could not delete role.'), false)
+        });
       }
     });
   }
@@ -292,8 +330,9 @@ export class UserRoleManagementComponent implements OnInit {
     }
 
     const payload = { ...role, permissions: updatedPermissions };
-    this.userRoleService.updateRole(role.id, payload).subscribe(() => {
-      this.loadRoles();
+    this.userRoleService.updateRole(role.id, payload).subscribe({
+      next: () => this.loadRoles(),
+      error: e => this.notifyPerm(this.errMsg(e, 'Could not update role matrix.'), false)
     });
   }
 
