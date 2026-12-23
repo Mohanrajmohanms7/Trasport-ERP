@@ -8,6 +8,10 @@ module documents listed in [`README.md`](README.md).
 |---|---|
 | Latest migration on `main` | V92 (role module permissions) |
 
+## 2026-12-23
+- **Docs: bring `HANDOVER.md` up to date with `V92` and live codebase** (docs only)
+  - Updated migration range (`V1…V77` → `V1…V92`, next `V93`), documented the `RoleService`/`UserService`/`user-role-management` fixes, removed the stale "force password change UI not built" note (already in `platform-admin.html`), clarified that same-unit payload checks (`V90`) are built, and listed remaining unbuilt items from `ACCESS_CONTROL.md`.
+
 ## 2026-12-20
 - **Fix: User Roles & Permissions guards and UI reliability** (no migration)
   - Backend: core roles (`SUPER_ADMIN`, `COMPANY_ADMIN`, `DRIVER`) cannot be deleted or deactivated; deleting a role still assigned to users is refused with a clear message; deactivating a user or changing their roles bumps `tokenVersion` to end existing sessions immediately; `CustomUserDetailsService` status check is now case-insensitive (matching `JwtAuthenticationFilter`).
