@@ -4,7 +4,7 @@ TransaFlow is a multi-tenant SaaS **transport ERP for quarry-to-site haulage** (
 trips with weighbridge weights, fuel, expenses, GST invoicing, receipts, driver daily-slab payroll, maintenance, spare-parts
 stock, supplier payables, accounts and 40 reports. First live client: **PKC Transport, Perambalur** (single Company Admin login).
 
-This file is the up-to-date summary (updated with the Family Expenses add-on, migration **V77**). Older baseline docs from before
+This file is the up-to-date summary (updated through migration **V92**, Role Permissions & User Roles fixes). Older baseline docs from before
 2026-09-22 (`AI_PROJECT_CONTEXT.md`, `PROJECT_CONTEXT.md`, `ARCHITECTURE.md`, `DEVELOPMENT_RULES.md`, the lower-case module
 notes) are still useful background, but **where they disagree with this file or the newer docs listed below, this file wins.**
 
@@ -15,7 +15,7 @@ notes) are still useful background, but **where they disagree with this file or 
 | Part | Tech | Path |
 |---|---|---|
 | Backend | Spring Boot 3.4 / Java 17, Spring Security (JWT), JPA/Hibernate, Flyway, Apache POI, OpenPDF | `transport-backend/` (`com.transport.erp`: `controller`, `service`, `repository`, `model`, `dto`, `security`, `config`, `util`, `exception`) |
-| Database | PostgreSQL 16, Flyway migrations `V1…V77` | `transport-backend/src/main/resources/db/migration` |
+| Database | PostgreSQL 16, Flyway migrations `V1…V92` (next: `V93`) | `transport-backend/src/main/resources/db/migration` |
 | Frontend | Angular 20 standalone components + signals, Tailwind, Angular Material, IBM Plex Sans | `transport-frontend/src/app` (`components/`, `shared/`, `shared-ui/`, `services/`, `layout/`, `guards/`, `interceptors/`) |
 | Help / brand | Static user guide pages, logo | `transport-frontend/public/help`, `public/brand` |
 | Tools | Demo data loader, report catalog generator/tester | `tools/demo`, `tools/reports` |
@@ -151,6 +151,11 @@ trip under the invoice totals (`SalesInvoicePrintDTO.customerBata`), never in an
 **Role permissions (V92).** `RolePermissionService.MODULES` maps API path prefixes to 16 modules; `actionFor` maps GET → View,
 POST → Add (approve / reject / post / pay / cancel / close → Approve; dispatch / complete → Edit), PUT → Edit, DELETE → Delete.
 `ModulePermissionFilter` refuses what a saved grid does not allow; a role without rows keeps full access.
+Core roles (`SUPER_ADMIN`, `COMPANY_ADMIN`, `DRIVER`) cannot be deleted or deactivated, and roles assigned to active users
+cannot be deleted (`RoleService`). Deactivating a user or changing their roles bumps `tokenVersion` (`UserService`).
+The `Users & Roles` screen (`user-role-management`) shows error/success toasts, preserves extra roles on multi-role edits,
+and reloads `PermissionStore` immediately after saving or resetting permissions. (The legacy `Roles & Matrix` tab is
+metadata only — use the `Permissions` tab for enforced rights.)
 
 **Invoices.** A new invoice fills the customer's completed, not-yet-invoiced trips up to the invoice date
 (`GET /invoices/billable-lines?customerId=&upTo=`, built by the same code as invoice-from-trip; nothing saved). A trip is
@@ -260,9 +265,11 @@ at first login (admin-chosen onboarding passwords are not forced).
 3. Load PKC demo data in Dev: `python3 tools/demo/seed_pkc_demo.py --url https://<backend>/api/v1 --username <pkc admin> --password <pwd>`.
 4. Review customer credit limits (now enforced at booking approval).
 5. Native Tamil review of `docs/user-guide/USER_GUIDE_TA.md`.
-6. Ideas not built: supplier payment due reminders; "force password change" action per user in Platform Admin UI (API exists);
-   trip-wise fuel auto-linking; e-way bill / e-invoice (IRN) integration; separate weighbridge tonnage on Unit-based trips
-   (today loaded/delivered are in the order unit); vehicle capacity check against orders (needs a per-material conversion rule).
+6. Ideas not built: supplier payment due reminders; trip-wise fuel auto-linking; e-way bill / e-invoice (IRN) integration;
+   Bill of Supply for unregistered GST clients; separate weighbridge tonnage on Unit-based trips (today loaded/delivered are
+   in the order unit); cross-unit vehicle capacity conversion rule (same-unit payload check `TRIP_OVER_PAYLOAD` is already
+   enforced since V90); online subscription payment; add-on price catalogue; downgrade grace mode; email-token self-service
+   password reset. *(Note: Platform Admin "force password change" UI already exists in `platform-admin.html`.)*
 7. Confirm with PKC whether any real orders were entered before V76 — they were marked Ton (see `UNITS_OF_MEASURE.md`).
 
 ## 7. Starting prompt for a new AI session
