@@ -59,6 +59,12 @@ public class FileStorageService {
     @Autowired
     private com.transport.erp.repository.StoredFileRepository storedFileRepository;
 
+    @Autowired(required = false)
+    private com.transport.erp.repository.AttachmentRepository attachmentRepository;
+
+    @Autowired(required = false)
+    private com.transport.erp.repository.MaintenanceRequestRepository maintenanceRequestRepository;
+
     public FileStorageService(@Value("${app.file.upload-dir:uploads}") String uploadDir) {
         this.fileStorageLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
         try {
@@ -148,9 +154,7 @@ public class FileStorageService {
         Optional<com.transport.erp.model.StoredFile> stored = storedFileRepository.findFirstByStoredNameAndIsDeletedFalse(cleanName);
         if (stored.isPresent()) {
             com.transport.erp.model.StoredFile f = stored.get();
-            if (!tenantAccess.isSuperAdmin(currentUser)) {
-                tenantAccess.assertCompanyAccess(f.getCompanyId());
-            }
+            assertStoredFileAccess(cleanName, f, currentUser);
             return new org.springframework.core.io.ByteArrayResource(f.getContent()) {
                 @Override
                 public String getFilename() {
@@ -270,6 +274,58 @@ public class FileStorageService {
 
         if (owningBranchId != null && currentUser.getBranchId() != null) {
             tenantAccess.assertBranchAccess(owningBranchId);
+        }
+    }
+
+    /** Enforces company, branch, FAMILY_EXPENSE admin-only, and driver ownership checks on DB-stored files. */
+    private void assertStoredFileAccess(String cleanName, com.transport.erp.model.StoredFile f, AppUser currentUser) {
+        boolean isSuper = tenantAccess.isSuperAdmin(currentUser);
+        boolean isDriverOnly = currentUser.getRoles() != null && !currentUser.getRoles().isEmpty()
+                && currentUser.getRoles().stream().allMatch(r -> "DRIVER".equals(r.getCode()));
+        Optional<com.transport.erp.model.Attachment> attOpt = attachmentRepository != null
+                ? attachmentRepository.findFirstByFileNameAndIsDeletedFalse(cleanName)
+                : Optional.empty();
+        if (attOpt.isPresent()) {
+            com.transport.erp.model.Attachment att = attOpt.get();
+            if ("FAMILY_EXPENSE".equalsIgnoreCase(att.getEntityType())) {
+                boolean companyAdmin = currentUser.getRoles() != null && currentUser.getRoles().stream()
+                        .anyMatch(r -> "COMPANY_ADMIN".equals(r.getCode()) || "ADMIN".equals(r.getCode()));
+                if (!companyAdmin || att.getCompanyId() == null || !att.getCompanyId().equals(currentUser.getCompanyId())) {
+                    throw new AccessDeniedException("Family expense attachments are only for the company admin.");
+                }
+                return;
+            }
+            if (!isSuper) {
+                tenantAccess.assertCompanyAccess(att.getCompanyId());
+            }
+            if (isDriverOnly) {
+                boolean own = "MAINTENANCE_REQUEST".equalsIgnoreCase(att.getEntityType())
+                        && maintenanceRequestRepository != null
+                        && maintenanceRequestRepository.findById(att.getEntityId())
+                                .filter(mr -> !Boolean.TRUE.equals(mr.getIsDeleted()))
+                                .map(mr -> mr.getRequestedBy() != null && currentUser.getId().equals(mr.getRequestedBy().getId()))
+                                .orElse(false);
+                if (!own) {
+                    throw new AccessDeniedException("Drivers can only download attachments from their own maintenance requests.");
+                }
+                return;
+            }
+            if (!isSuper && att.getBranchId() != null && currentUser.getBranchId() != null && !tenantAccess.isCompanyWideAdmin(currentUser)) {
+                tenantAccess.assertBranchAccess(att.getBranchId());
+            }
+            return;
+        }
+        if (!isSuper) {
+            tenantAccess.assertCompanyAccess(f.getCompanyId());
+        }
+        if (isDriverOnly) {
+            // For non-attachment files (legacy docs/photos), verify against document repositories if present.
+            if (expenseRepository.findFirstByAttachmentPathContainingAndIsDeletedFalse(cleanName).isPresent()
+                    || fuelEntryRepository.findFirstByAttachmentPathContainingAndIsDeletedFalse(cleanName).isPresent()
+                    || customerDocumentRepository.findFirstByFilePathContainingAndIsDeletedFalse(cleanName).isPresent()
+                    || workOrderRepository.findFirstByAttachmentPathContainingAndIsDeletedFalse(cleanName).isPresent()) {
+                throw new AccessDeniedException("Access denied: Driver cannot download office/other records.");
+            }
         }
     }
 

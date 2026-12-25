@@ -151,22 +151,29 @@ public class CustomerReceiptService {
 
     @Transactional
     public CustomerReceipt createReceipt(CustomerReceipt receipt, String username) {
+        if (receipt.getAmountReceived() == null || receipt.getAmountReceived().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Receipt amount received must be greater than zero.");
+        }
+        LocalDate receiptDate = receipt.getReceiptDate() != null ? receipt.getReceiptDate() : LocalDate.now();
+        if (receiptDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Receipt date cannot be in the future.");
+        }
         String prefix = settingService.getByKey("PREFIX_RECEIPT").map(s -> s.getValueData()).orElse("RCT-");
-        receipt.setReceiptNumber(documentNumberService.next(tenantAccess.resolveCompanyId(receipt.getCompanyId()),
-                DocumentNumberService.RECEIPT, prefix, LocalDate.now()));
-        receipt.setReceiptDate(LocalDate.now());
+        Long companyId = tenantAccess.resolveCompanyId(receipt.getCompanyId());
+        receipt.setCompanyId(companyId);
+        receipt.setBranchId(tenantAccess.resolveBranchId(receipt.getBranchId()));
+        receipt.setReceiptDate(receiptDate);
+        receipt.setReceiptNumber(documentNumberService.next(companyId,
+                DocumentNumberService.RECEIPT, prefix, receiptDate));
+        receipt.setStatus("DRAFT");
         receipt.setIsDeleted(false);
         receipt.setCreatedBy(username);
         receipt.setUpdatedBy(username);
 
-        receipt.setCompanyId(tenantAccess.resolveCompanyId(receipt.getCompanyId()));
-        receipt.setBranchId(tenantAccess.resolveBranchId(receipt.getBranchId()));
         validateCustomerAndBooking(receipt);
 
         CustomerReceipt saved = receiptRepository.save(receipt);
-
-        // Automatically post credit update to customer ledger (receipt reduces outstanding customer liability)
-        ledgerService.postToLedger(saved.getCustomer().getId(), saved, BigDecimal.ZERO, saved.getAmountReceived(), username);
+        // Do NOT post to the customer ledger in DRAFT — approveReceipt posts both ledger and GL voucher once.
 
         auditService.log(username, "RECEIPT_CREATED", "customer_receipts", saved.getId(), null,
                 "Registered customer receipt voucher: " + saved.getReceiptNumber());

@@ -103,6 +103,6 @@ export class FuelMgmtService {
   }
 
   exportXlsx(): Observable<Blob> {
-    return this.http.get('/api/v1/fuel-entries/export/xlsx', { responseType: 'blob' });
+    return this.http.get('/api/v1/fuel/export/xlsx', { responseType: 'blob' });
   }
 }

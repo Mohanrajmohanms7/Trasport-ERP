@@ -32,7 +32,7 @@ public class RolePermissionService {
             new Module("fuel", "Fuel", List.of("/fuel", "/fuel-requests"), false),
             new Module("expenses", "Expenses", List.of("/expenses"), false),
             new Module("maintenance", "Maintenance & Stores", List.of("/maintenance-requests", "/work-orders", "/spare-parts", "/inventory", "/stock", "/warehouses", "/stores"), false),
-            new Module("invoices", "Invoices", List.of("/invoices", "/exports/invoices"), false),
+            new Module("invoices", "Invoices", List.of("/invoices", "/sales-invoices", "/exports/invoices"), false),
             new Module("receipts", "Receipts", List.of("/receipts", "/customer-receipts", "/payments"), false),
             new Module("payables", "Supplier Bills & Payments", List.of("/supplier-bills", "/supplier-payments", "/payables"), false),
             new Module("accounts", "Accounts", List.of("/journal", "/accounts", "/financial-reports", "/ledger"), false),

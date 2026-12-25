@@ -202,7 +202,7 @@ public class FuelEntryService {
             entryBranchId = currentUser.getBranchId();
         }
         if (entryBranchId == null) {
-            entryBranchId = 1L;
+            entryBranchId = tenantAccess.resolveBranchId(null);
         }
         entry.setBranchId(entryBranchId);
         entry.setCreatedBy(username);

@@ -151,6 +151,7 @@ public class AuthController {
     }
 
     @PostMapping("/renew-subscription")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<Company> renewSubscription(
             @RequestParam Long planId,
             @RequestParam(required = false) String paymentMethod) {

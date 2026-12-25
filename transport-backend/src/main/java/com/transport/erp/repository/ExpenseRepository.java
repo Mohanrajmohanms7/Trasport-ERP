@@ -45,6 +45,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     @Query("""
             SELECT COALESCE(SUM(COALESCE(e.totalAmount, e.amount)), 0) FROM Expense e
             WHERE e.driver.id = :driverId AND e.isDeleted = false AND e.category = 'DRIVER_BATA'
+              AND e.companyId = (SELECT d.companyId FROM Driver d WHERE d.id = :driverId)
               AND e.status IN ('APPROVED', 'PAID') AND e.expenseDate BETWEEN :fromDate AND :toDate
             """)
     BigDecimal sumDriverBata(@Param("driverId") Long driverId, @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);

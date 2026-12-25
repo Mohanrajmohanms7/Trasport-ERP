@@ -88,12 +88,16 @@ public class FuelRequestService {
             );
         }
 
-        if (req.getRequestedAmount() == null || req.getRequestedAmount().compareTo(BigDecimal.ZERO) <= 0) {
+        // Driver App may submit litres-only requests (amount 0 -> priced on approval); reject negative amounts.
+        AppUser requester = tenantAccess.requireCurrentUser();
+        boolean driverOnly = requester != null && requester.getRoles() != null && !requester.getRoles().isEmpty()
+                && requester.getRoles().stream().allMatch(r -> "DRIVER".equals(r.getCode()));
+        if (req.getRequestedAmount() == null || (driverOnly ? req.getRequestedAmount().compareTo(BigDecimal.ZERO) < 0 : req.getRequestedAmount().compareTo(BigDecimal.ZERO) <= 0)) {
             throw new BusinessValidationException(
                     "Invalid Requested Amount",
                     "INVALID_FUEL_AMOUNT",
-                    "Requested fuel amount must be greater than 0.",
-                    "Enter a positive fuel amount."
+                    driverOnly ? "Requested fuel amount cannot be negative." : "Requested fuel amount must be greater than 0.",
+                    driverOnly ? "Enter 0 or a positive amount." : "Enter a positive fuel amount."
             );
         }
 
@@ -113,7 +117,7 @@ public class FuelRequestService {
             reqBranchId = currentUser.getBranchId();
         }
         if (reqBranchId == null) {
-            reqBranchId = 1L;
+            reqBranchId = tenantAccess.resolveBranchId(null);
         }
         req.setBranchId(reqBranchId);
         req.setCode("REQ_" + trip.getId() + "_" + System.currentTimeMillis() % 10000);
