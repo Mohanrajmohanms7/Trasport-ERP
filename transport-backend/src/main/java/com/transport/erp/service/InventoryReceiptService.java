@@ -138,6 +138,9 @@ public class InventoryReceiptService {
         if (Boolean.TRUE.equals(part.getIsDeleted())) {
             throw invalid("INVENTORY_RECEIPT_SPARE_PART_INVALID", "A deleted spare part cannot receive stock.");
         }
+        if (part.getStatus() != null && !"ACTIVE".equalsIgnoreCase(part.getStatus())) {
+            throw invalid("INVENTORY_RECEIPT_SPARE_PART_INACTIVE", "An inactive spare part cannot receive stock.");
+        }
         if (part.getCompanyId() == null || !part.getCompanyId().equals(companyId)) {
             throw invalid("INVENTORY_RECEIPT_SPARE_PART_INVALID", "The spare part does not belong to this company.");
         }

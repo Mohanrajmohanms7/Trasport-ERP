@@ -78,6 +78,8 @@ public class AttachmentService {
             boolean own = record instanceof MaintenanceRequest mr && mr.getRequestedBy() != null
                     && user.getId().equals(mr.getRequestedBy().getId());
             if (!own) throw new AccessDeniedException("Drivers can only attach files to their own maintenance requests.");
+        } else if (!tenantAccess.isSuperAdmin(user) && !"FAMILY_EXPENSE".equals(type)) {
+            tenantAccess.assertBranchVisible(record.getBranchId());
         }
         return record;
     }

@@ -1,3 +1,4 @@
+import { FfNotificationService } from '../../shared-ui/infrastructure/services/ff-notification.service';
 import { GST_STATUSES, wireGstRegistration } from '../../shared/gst-registration';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -42,6 +43,10 @@ import {
   styles: []
 })
 export class CompanyAdministrationComponent implements OnInit {
+  private notify = inject(FfNotificationService);
+  private errMsg(e: any, fallback: string): string {
+    return e?.error?.errors?.[0] || e?.error?.message || fallback;
+  }
   readonly gstStatusOpts = GST_STATUSES.map(s => ({ label: s.label, value: s.value }));
   private companyAdminService = inject(CompanyAdminService);
   private fb = inject(FormBuilder);
@@ -235,14 +240,22 @@ export class CompanyAdministrationComponent implements OnInit {
     const branchObj = this.editingBranch();
 
     if (branchObj && branchObj.id) {
-      this.companyAdminService.updateBranch(branchObj.id, val).subscribe(() => {
-        this.loadBranches();
-        this.showBranchEditor.set(false);
+      this.companyAdminService.updateBranch(branchObj.id, val).subscribe({
+        next: () => {
+          this.loadBranches();
+          this.showBranchEditor.set(false);
+          this.notify.success('Branch updated.');
+        },
+        error: e => this.notify.error(this.errMsg(e, 'Could not update branch.'))
       });
     } else {
-      this.companyAdminService.createBranch({ ...val }).subscribe(() => {
-        this.loadBranches();
-        this.showBranchEditor.set(false);
+      this.companyAdminService.createBranch({ ...val }).subscribe({
+        next: () => {
+          this.loadBranches();
+          this.showBranchEditor.set(false);
+          this.notify.success('Branch created.');
+        },
+        error: e => this.notify.error(this.errMsg(e, 'Could not create branch.'))
       });
     }
   }
@@ -258,7 +271,13 @@ export class CompanyAdministrationComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed && branch.id) {
-        this.companyAdminService.deleteBranch(branch.id).subscribe(() => this.loadBranches());
+        this.companyAdminService.deleteBranch(branch.id).subscribe({
+          next: () => {
+            this.loadBranches();
+            this.notify.success('Branch deleted.');
+          },
+          error: e => this.notify.error(this.errMsg(e, 'Could not delete branch.'))
+        });
       }
     });
   }
@@ -281,14 +300,22 @@ export class CompanyAdministrationComponent implements OnInit {
     const yearObj = this.editingYear();
 
     if (yearObj && yearObj.id) {
-      this.companyAdminService.updateFinancialYear(yearObj.id, val).subscribe(() => {
-        this.loadFinancialYears();
-        this.showYearEditor.set(false);
+      this.companyAdminService.updateFinancialYear(yearObj.id, val).subscribe({
+        next: () => {
+          this.loadFinancialYears();
+          this.showYearEditor.set(false);
+          this.notify.success('Financial year updated.');
+        },
+        error: e => this.notify.error(this.errMsg(e, 'Could not update financial year.'))
       });
     } else {
-      this.companyAdminService.createFinancialYear({ ...val }).subscribe(() => {
-        this.loadFinancialYears();
-        this.showYearEditor.set(false);
+      this.companyAdminService.createFinancialYear({ ...val }).subscribe({
+        next: () => {
+          this.loadFinancialYears();
+          this.showYearEditor.set(false);
+          this.notify.success('Financial year created.');
+        },
+        error: e => this.notify.error(this.errMsg(e, 'Could not create financial year.'))
       });
     }
   }

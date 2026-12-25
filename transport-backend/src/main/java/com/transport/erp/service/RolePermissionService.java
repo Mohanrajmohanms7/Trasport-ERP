@@ -31,14 +31,14 @@ public class RolePermissionService {
             new Module("trips", "Trips & Dispatch", List.of("/trips"), true),
             new Module("fuel", "Fuel", List.of("/fuel", "/fuel-requests"), false),
             new Module("expenses", "Expenses", List.of("/expenses"), false),
-            new Module("maintenance", "Maintenance & Stores", List.of("/maintenance-requests", "/work-orders", "/spare-parts", "/inventory", "/stock", "/warehouses", "/stores"), false),
+            new Module("maintenance", "Maintenance & Stores", List.of("/maintenance-requests", "/maintenance", "/work-orders", "/spare-parts", "/inventory", "/stock", "/warehouses", "/stores"), false),
             new Module("invoices", "Invoices", List.of("/invoices", "/sales-invoices", "/exports/invoices"), false),
-            new Module("receipts", "Receipts", List.of("/receipts", "/customer-receipts", "/payments"), false),
+            new Module("receipts", "Receipts", List.of("/receipts", "/customer-receipts", "/customer-ledger", "/payments"), false),
             new Module("payables", "Supplier Bills & Payments", List.of("/supplier-bills", "/supplier-payments", "/payables"), false),
             new Module("accounts", "Accounts", List.of("/journal", "/accounts", "/financial-reports", "/ledger"), false),
             new Module("payroll", "Driver Payroll", List.of("/driver-payrolls", "/driver-pay-slabs", "/driver-advances"), false),
             new Module("reports", "Reports", List.of("/report-hub", "/reports", "/report-templates", "/scheduled-reports", "/exports"), false),
-            new Module("settings", "Settings & Users", List.of("/users", "/roles", "/permissions", "/role-permissions", "/settings", "/branches", "/company"), true));   // company profile / branches are read by every screen
+            new Module("settings", "Settings & Users", List.of("/users", "/roles", "/permissions", "/role-permissions", "/settings", "/branches", "/companies"), true));   // company profile / branches are read by every screen
 
     /** Never managed here: platform admin (all access) and the fixed Driver App role. */
     public static final Set<String> NOT_MANAGED = Set.of("SUPER_ADMIN", "DRIVER");
@@ -63,10 +63,10 @@ public class RolePermissionService {
         String m = method.toUpperCase(Locale.ROOT);
         if ("GET".equals(m) || apiPath.startsWith("/exports") || apiPath.endsWith("/pdf") || apiPath.endsWith("/print")) return Action.VIEW;
         if ("DELETE".equals(m)) return Action.DELETE;
-        if ("PUT".equals(m) || "PATCH".equals(m)) return Action.EDIT;
         String last = apiPath.substring(apiPath.lastIndexOf('/') + 1);
-        if (Set.of("approve", "reject", "post", "pay", "cancel", "close", "reverse", "unpost").contains(last)) return Action.APPROVE;
+        if (Set.of("approve", "reject", "post", "pay", "cancel", "close", "reverse", "unpost", "review", "convert", "apply-advance").contains(last)) return Action.APPROVE;
         if (Set.of("dispatch", "complete", "recalculate", "link", "allocate").contains(last)) return Action.EDIT;
+        if ("PUT".equals(m) || "PATCH".equals(m)) return Action.EDIT;
         return Action.ADD;
     }
 

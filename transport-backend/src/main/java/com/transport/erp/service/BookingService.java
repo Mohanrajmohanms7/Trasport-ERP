@@ -243,7 +243,10 @@ public class BookingService {
 
     @Transactional
     public Booking approveBooking(Long id, String approvedByUsername) {
-        Booking booking = getBookingById(id);
+        Booking booking = bookingRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + id));
+        tenantAccess.assertOwned(booking.getCompanyId());
+        tenantAccess.assertBranchAccess(booking.getBranchId());
         String st = booking.getStatus() == null ? "" : booking.getStatus().toUpperCase();
         if ("APPROVED".equals(st)) {
             throw new com.transport.erp.exception.BusinessValidationException("Already Approved", "BOOKING_ALREADY_APPROVED",
@@ -314,7 +317,10 @@ public class BookingService {
 
     @Transactional
     public Booking rejectBooking(Long id, String rejectedByUsername) {
-        Booking booking = getBookingById(id);
+        Booking booking = bookingRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + id));
+        tenantAccess.assertOwned(booking.getCompanyId());
+        tenantAccess.assertBranchAccess(booking.getBranchId());
         long activeTrips = tripRepository.countByBookingIdAndIsDeletedFalse(booking.getId());
         if (activeTrips > 0) {
             throw new com.transport.erp.exception.BusinessValidationException("Booking Has Trips", "BOOKING_REJECT_HAS_TRIPS",
@@ -334,7 +340,10 @@ public class BookingService {
 
     @Transactional
     public void deleteBooking(Long id, String deletedByUsername) {
-        Booking booking = getBookingById(id);
+        Booking booking = bookingRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + id));
+        tenantAccess.assertOwned(booking.getCompanyId());
+        tenantAccess.assertBranchAccess(booking.getBranchId());
 
         validationService.validateBookingDelete(booking);
 

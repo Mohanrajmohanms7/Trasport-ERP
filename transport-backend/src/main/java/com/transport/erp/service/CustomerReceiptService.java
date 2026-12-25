@@ -146,6 +146,7 @@ public class CustomerReceiptService {
                 .filter(r -> !Boolean.TRUE.equals(r.getIsDeleted()))
                 .orElseThrow(() -> new IllegalArgumentException("Receipt not found: " + id));
         tenantAccess.assertOwned(receipt.getCompanyId());
+        tenantAccess.assertBranchVisible(receipt.getBranchId());
         return receipt;
     }
 
@@ -442,7 +443,11 @@ public class CustomerReceiptService {
         // Process invoice paidAmount & status reversals for APPROVED receipts
 
         if (receipt.getAllocations() != null && !receipt.getAllocations().isEmpty()) {
-            for (CustomerReceiptAllocation allocation : receipt.getAllocations()) {
+            List<CustomerReceiptAllocation> activeAllocs = receipt.getAllocations().stream()
+                    .filter(a -> !Boolean.TRUE.equals(a.getIsDeleted()) && a.getInvoice() != null && a.getInvoice().getId() != null)
+                    .sorted(java.util.Comparator.comparing(a -> a.getInvoice().getId()))
+                    .toList();
+            for (CustomerReceiptAllocation allocation : activeAllocs) {
                 SalesInvoice invoice = salesInvoiceRepository.findAndLockById(allocation.getInvoice().getId())
                         .orElseThrow(() -> new IllegalArgumentException("Invoice not found or deleted: " + allocation.getInvoice().getId()));
                         
@@ -490,19 +495,21 @@ public class CustomerReceiptService {
                 username
         );
 
-        // Reverse Journal Voucher
+        // Reverse Journal Vouchers (idempotent, using each original JV's own amount)
         List<JournalVoucher> originalJvs = jvRepository.findByCompanyIdAndReferenceNumberAndIsDeletedFalse(savedReceipt.getCompanyId(), savedReceipt.getReceiptNumber());
-        if (!originalJvs.isEmpty()) {
-            JournalVoucher originalJv = originalJvs.get(0);
-            
+        for (JournalVoucher originalJv : originalJvs) {
+            String origRef = originalJv.getReferenceNumber() != null ? originalJv.getReferenceNumber() : savedReceipt.getReceiptNumber();
+            String revRef = origRef.startsWith("REV-") ? origRef : "REV-" + origRef;
+            if (!jvRepository.findByCompanyIdAndReferenceNumberAndIsDeletedFalse(savedReceipt.getCompanyId(), revRef).isEmpty()) {
+                continue;
+            }
             JournalVoucher reversalJv = new JournalVoucher();
             reversalJv.setVoucherNumber("JV-" + System.currentTimeMillis());
             reversalJv.setVoucherDate(LocalDate.now());
             reversalJv.setDebitAccount(originalJv.getCreditAccount());
             reversalJv.setCreditAccount(originalJv.getDebitAccount());
-            reversalJv.setAmount(savedReceipt.getAmountReceived());
-            String origRef = originalJv.getReferenceNumber() != null ? originalJv.getReferenceNumber() : savedReceipt.getReceiptNumber();
-            reversalJv.setReferenceNumber(origRef.startsWith("REV-") ? origRef : "REV-" + origRef);
+            reversalJv.setAmount(originalJv.getAmount());
+            reversalJv.setReferenceNumber(revRef);
             reversalJv.setDescription("Auto-posted reversal JV for " + savedReceipt.getReceiptNumber());
             reversalJv.setCompanyId(savedReceipt.getCompanyId());
             reversalJv.setBranchId(savedReceipt.getBranchId());
@@ -511,7 +518,7 @@ public class CustomerReceiptService {
             reversalJv.setUpdatedBy(username);
             reversalJv.setCode(reversalJv.getVoucherNumber());
             reversalJv.setName("Journal Voucher Reversal Entry");
-            
+
             jvService.createVoucher(reversalJv, username);
         }
 
@@ -1141,7 +1148,7 @@ public class CustomerReceiptService {
             List<JournalVoucher> jvs = jvRepository.findByCompanyIdAndReferenceNumberAndIsDeletedFalse(receipt.getCompanyId(), receipt.getReceiptNumber());
             if (!jvs.isEmpty()) {
                 JournalVoucher targetJv = jvs.stream()
-                        .filter(jv -> !jv.getDescription().contains("reversal"))
+                        .filter(jv -> jv.getDescription() == null || !jv.getDescription().contains("reversal"))
                         .findFirst()
                         .orElse(jvs.get(0));
                 dto.setJournalVoucherReference(targetJv.getVoucherNumber());

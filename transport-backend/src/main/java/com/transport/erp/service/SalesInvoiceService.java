@@ -166,7 +166,10 @@ public class SalesInvoiceService {
 
     @Transactional
     public SalesInvoice updateInvoice(Long id, SalesInvoice details, String username) {
-        SalesInvoice existing = getInvoiceById(id);
+        SalesInvoice existing = invoiceRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invoice not found with ID: " + id));
+        tenantAccess.assertOwned(existing.getCompanyId());
+        tenantAccess.assertBranchAccess(existing.getBranchId());
         validationService.validateInvoiceUpdate(existing);
 
         LocalDate newDate = resolveDocumentDate(
@@ -567,7 +570,10 @@ public class SalesInvoiceService {
 
     @Transactional
     public void deleteInvoice(Long id, String username) {
-        SalesInvoice invoice = getInvoiceById(id);
+        SalesInvoice invoice = invoiceRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invoice not found with ID: " + id));
+        tenantAccess.assertOwned(invoice.getCompanyId());
+        tenantAccess.assertBranchAccess(invoice.getBranchId());
         validationService.validateInvoiceDelete(invoice);
 
         invoice.setIsDeleted(true);
@@ -671,6 +677,7 @@ public class SalesInvoiceService {
 
             // Find matching BookingDetail to fetch transport/freight rate and tax settings
             BookingDetail bookingDetail = trip.getBooking().getDetails().stream()
+                    .filter(bd -> !Boolean.TRUE.equals(bd.getIsDeleted()))
                     .filter(bd -> bd.getMaterial() != null && bd.getMaterial().getId().equals(td.getMaterial().getId()))
                     .findFirst()
                     .orElse(null);
@@ -696,7 +703,7 @@ public class SalesInvoiceService {
             detail.setRate(positiveOr(td.getRate(), bookingDetail.getRate()));
             detail.setLoadingCharges(positiveOr(td.getLoadingCharges(), bookingDetail.getLoadingCharge()));
             detail.setRoyalty(positiveOr(td.getRoyalty(), bookingDetail.getRoyaltyRate()));
-            if ("PER_TRIP".equals(bookingDetail.getTransportBasis())) {
+            if ("PER_TRIP".equalsIgnoreCase(bookingDetail.getTransportBasis())) {
                 // fixed / distance-based amount for this load: added once to the line, never x quantity
                 detail.setFreightCharges(BigDecimal.ZERO);
                 detail.setTransportAmount(td.getTransportAmount() != null ? td.getTransportAmount() : bookingDetail.getTransportRate());
@@ -1020,7 +1027,11 @@ public class SalesInvoiceService {
             }
             BigDecimal c = BigDecimal.ZERO, s2 = BigDecimal.ZERO, i2 = BigDecimal.ZERO;
             if (igst) i2 = taxable.multiply(gst).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
-            else { c = taxable.multiply(gst).divide(BigDecimal.valueOf(200), 2, java.math.RoundingMode.HALF_UP); s2 = c; }
+            else {
+                BigDecimal tax = taxable.multiply(gst).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+                c = tax.divide(BigDecimal.valueOf(2), 2, java.math.RoundingMode.HALF_UP);
+                s2 = tax.subtract(c);
+            }
             it.setQuantity(qty); it.setRate(rate); it.setTransportAmount(tr);
             it.setFreightCharges(BigDecimal.ZERO); it.setLoadingCharges(BigDecimal.ZERO); it.setRoyalty(BigDecimal.ZERO);
             it.setLineSubtotal(taxable); it.setLineDiscount(BigDecimal.ZERO); it.setLineTaxable(taxable);

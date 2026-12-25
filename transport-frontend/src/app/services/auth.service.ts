@@ -306,6 +306,7 @@ export class AuthService {
     localStorage.removeItem('companyId');
     localStorage.removeItem('branchId');
     localStorage.removeItem('description');
+    localStorage.removeItem('subscriptionExpired');
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
   }

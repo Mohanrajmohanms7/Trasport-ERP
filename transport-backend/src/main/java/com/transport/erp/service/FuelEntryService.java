@@ -446,7 +446,10 @@ public class FuelEntryService {
 
     @Transactional
     public FuelEntry updateFuelEntry(Long id, FuelEntry details, String username) {
-        FuelEntry existing = getFuelEntryById(id);
+        FuelEntry existing = fuelEntryRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Fuel entry not found with ID: " + id));
+        tenantAccess.assertOwned(existing.getCompanyId());
+        tenantAccess.assertBranchAccess(existing.getBranchId());
 
         if ("APPROVED".equalsIgnoreCase(existing.getStatus()) || "CANCELLED".equalsIgnoreCase(existing.getStatus())) {
             List<String> errorDetails = new ArrayList<>();
@@ -490,7 +493,10 @@ public class FuelEntryService {
 
     @Transactional
     public void deleteFuelEntry(Long id, String username) {
-        FuelEntry entry = getFuelEntryById(id);
+        FuelEntry entry = fuelEntryRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Fuel entry not found with ID: " + id));
+        tenantAccess.assertOwned(entry.getCompanyId());
+        tenantAccess.assertBranchAccess(entry.getBranchId());
 
         if ("APPROVED".equalsIgnoreCase(entry.getStatus()) || "CANCELLED".equalsIgnoreCase(entry.getStatus())) {
             List<String> errorDetails = new ArrayList<>();

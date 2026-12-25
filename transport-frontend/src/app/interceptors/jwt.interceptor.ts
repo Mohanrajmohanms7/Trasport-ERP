@@ -41,7 +41,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
       const isAuthCall = req.url.includes('/api/v1/auth/login') || req.url.includes('/api/v1/auth/refresh');
       if (!isAuthCall && (err.status === 401 || (err.status === 403 && err.error?.message === 'COMPANY_SUSPENDED')) && localStorage.getItem('token')) {
         const msg = err.status === 401 ? 'Your session has ended. Please sign in again.' : (err.error?.errors?.[0] || 'Your company account is not active.');
-        ['token', 'refreshToken', 'forcePasswordChange'].forEach(k => localStorage.removeItem(k));
+        authService.clearLocalSession();
         notify.error(msg);
         router.navigate(['/login']);
       }

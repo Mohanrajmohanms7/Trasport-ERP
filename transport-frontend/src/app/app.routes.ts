@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { featureGuard } from './guards/feature.guard';
 import { Routes } from '@angular/router';
 // Screens load on first visit (lazy) so login downloads only the shell, not all 50 screens.
@@ -66,7 +67,7 @@ export const routes: Routes = [
       { path: 'suppliers', loadComponent: () => import('./components/supplier-master/supplier-master').then(m => m.SupplierMasterComponent) },
       { path: 'reports-bi', loadComponent: () => import('./components/report-details-console/report-details-console').then(m => m.ReportDetailsConsoleComponent) },
       { path: 'mobility-ai', loadComponent: () => import('./components/mobility-details-console/mobility-details-console').then(m => m.MobilityDetailsConsoleComponent) },
-      { path: 'ui-playground', loadComponent: () => import('./shared-ui/playground/pages/ff-playground.component').then(m => m.FfPlaygroundComponent) }
+      ...(isDevMode() ? [{ path: 'ui-playground', loadComponent: () => import('./shared-ui/playground/pages/ff-playground.component').then(m => m.FfPlaygroundComponent) }] : [])
     ]
   },
   { path: '**', redirectTo: 'login' }

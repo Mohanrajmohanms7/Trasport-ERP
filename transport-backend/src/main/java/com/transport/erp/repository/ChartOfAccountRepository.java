@@ -18,5 +18,9 @@ public interface ChartOfAccountRepository extends JpaRepository<ChartOfAccount, 
 
     List<ChartOfAccount> findByCompanyIdAndIsDeletedFalseOrderByAccountCodeAsc(Long companyId);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("SELECT a FROM ChartOfAccount a WHERE a.id = :id AND (a.isDeleted IS NULL OR a.isDeleted = false)")
+    Optional<ChartOfAccount> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") Long id);
+
     boolean existsByCompanyId(Long companyId);
 }
