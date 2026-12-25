@@ -81,6 +81,7 @@ public class PayablesService {
     public List<SupplierPaymentAllocation> paymentAllocations(Long paymentId) {
         SupplierPayment p = paymentRepository.findById(paymentId).orElseThrow(() -> new IllegalArgumentException("Payment not found"));
         tenantAccess.assertOwned(p.getCompanyId());
+        tenantAccess.assertBranchVisible(p.getBranchId());
         return allocationRepository.findByPaymentIdAndStatusAndIsDeletedFalse(paymentId, "ACTIVE");
     }
 
@@ -92,7 +93,7 @@ public class PayablesService {
         SupplierBill b = new SupplierBill();
         b.setSupplier(supplier);
         b.setCompanyId(supplier.getCompanyId());
-        b.setBranchId(in.getBranchId() != null ? in.getBranchId() : tenantAccess.requireCurrentUser().getBranchId());
+        b.setBranchId(tenantAccess.resolveBranchId(in.getBranchId()));
         b.setSourceType("MANUAL");
         b.setStatus("DRAFT");
         b.setIsDeleted(false);
@@ -353,9 +354,13 @@ public class PayablesService {
     public SupplierPayment cancelPayment(Long id, String username) {
         SupplierPayment p = paymentRepository.findByIdForUpdate(id).orElseThrow(() -> new IllegalArgumentException("Payment not found"));
         tenantAccess.assertOwned(p.getCompanyId());
+        tenantAccess.assertBranchAccess(p.getBranchId());
         if (!"POSTED".equals(p.getStatus())) throw invalid("Not Active", "SUPPLIER_PAYMENT_STATUS", "Payment is " + p.getStatus() + ".", "No action needed.");
         periodValidationService.validatePostingAllowed(p.getCompanyId(), LocalDate.now());
-        for (SupplierPaymentAllocation a : allocationRepository.findByPaymentIdAndStatusAndIsDeletedFalse(p.getId(), "ACTIVE")) {
+        List<SupplierPaymentAllocation> activeAllocs = allocationRepository.findByPaymentIdAndStatusAndIsDeletedFalse(p.getId(), "ACTIVE").stream()
+                .sorted(java.util.Comparator.comparing(a -> a.getBill().getId()))
+                .toList();
+        for (SupplierPaymentAllocation a : activeAllocs) {
             SupplierBill b = billRepository.findByIdForUpdate(a.getBill().getId()).orElseThrow();
             b.setPaidAmount(b.getPaidAmount().subtract(a.getAmount()).max(BigDecimal.ZERO));
             b.setPaymentStatus(b.getPaidAmount().signum() == 0 ? "UNPAID" : "PARTIALLY_PAID");
@@ -404,6 +409,7 @@ public class PayablesService {
     private SupplierBill lockBill(Long id) {
         SupplierBill b = billRepository.findByIdForUpdate(id).orElseThrow(() -> new IllegalArgumentException("Bill not found: " + id));
         tenantAccess.assertOwned(b.getCompanyId());
+        tenantAccess.assertBranchAccess(b.getBranchId());
         return b;
     }
 

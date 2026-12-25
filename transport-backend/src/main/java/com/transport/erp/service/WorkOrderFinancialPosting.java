@@ -104,7 +104,7 @@ public class WorkOrderFinancialPosting {
             throw new BusinessValidationException("Invalid Payment Mode", "WORK_ORDER_PAYMENT_MODE",
                     "Outside cost must be paid by CREDIT (workshop bill), CASH or BANK.", "Choose how the job was paid.");
         }
-        if ("CREDIT".equals(mode) && outsidePaymentMode != null && order.getSupplier() == null) {
+        if ("CREDIT".equals(mode) && order.getSupplier() == null) {
             throw new BusinessValidationException("Workshop Required", "WORK_ORDER_WORKSHOP_REQUIRED",
                     "A credit job needs the workshop (supplier) so the amount owed can be tracked.",
                     "Select the workshop on the work order, or choose Cash / Bank if it was paid on the spot.");

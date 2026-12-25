@@ -366,7 +366,20 @@ public class ExpenseService {
 
     @Transactional
     public Expense rejectExpense(Long id, String username) {
-        Expense expense = getExpenseById(id);
+        Expense expense = expenseRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Expense not found with ID: " + id));
+        tenantAccess.assertOwned(expense.getCompanyId());
+        AppUser currentUser = tenantAccess.requireCurrentUser();
+        if (!tenantAccess.isSuperAdmin(currentUser) && currentUser.getBranchId() != null
+                && !tenantAccess.isCompanyWideAdmin(currentUser) && expense.getBranchId() != null
+                && !currentUser.getBranchId().equals(expense.getBranchId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Access denied: Expense belongs to another branch.");
+        }
+        if (!"DRAFT".equalsIgnoreCase(expense.getStatus()) && !"SUBMITTED".equalsIgnoreCase(expense.getStatus())) {
+            throw new BusinessValidationException("Invalid Expense Status", "EXPENSE_REJECT_BLOCKED",
+                    "Expense '" + expense.getExpenseNumber() + "' is " + expense.getStatus() + " and cannot be rejected.",
+                    "Only DRAFT or SUBMITTED expenses can be rejected. Cancel approved expenses instead.");
+        }
         expense.setStatus("REJECTED");
         expense.setUpdatedBy(username);
 

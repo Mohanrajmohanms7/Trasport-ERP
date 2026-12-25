@@ -344,7 +344,7 @@ public class InventoryService {
     }
 
     private Long listBranchFilter(AppUser user, Long requestedBranchId) {
-        if (tenantAccess.isSuperAdmin(user)) {
+        if (tenantAccess.isSuperAdmin(user) || tenantAccess.isCompanyWideAdmin(user)) {
             return requestedBranchId;
         }
         return user.getBranchId() != null ? user.getBranchId() : requestedBranchId;

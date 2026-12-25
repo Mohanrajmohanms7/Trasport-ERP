@@ -1,3 +1,4 @@
+import { FfNotificationService } from '../../shared-ui/infrastructure/services/ff-notification.service';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -366,13 +367,21 @@ export class MasterManagementComponent implements OnInit {
       payload.type = this.lookupType();
     }
 
-    this.masterService.saveMaster(endpoint, payload).subscribe(res => {
-      if (res.success) {
-        this.showEditor.set(false);
-        this.loadData();
-      }
+    this.masterService.saveMaster(endpoint, payload).subscribe({
+      next: res => {
+        if (res.success) {
+          this.showEditor.set(false);
+          this.loadData();
+          this.notify.success('Saved successfully.');
+        } else {
+          this.notify.error(res.message || 'Could not save record.');
+        }
+      },
+      error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not save record.')
     });
   }
+
+  private notify = inject(FfNotificationService);
 
   deleteItem(id: number) {
     let endpoint = 'vehicles';
@@ -392,10 +401,16 @@ export class MasterManagementComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(confirmed => {
       if (!confirmed) return;
-      this.masterService.deleteMaster(endpoint, id).subscribe(res => {
-        if (res.success) {
-          this.loadData();
-        }
+      this.masterService.deleteMaster(endpoint, id).subscribe({
+        next: res => {
+          if (res.success) {
+            this.loadData();
+            this.notify.success('Deleted successfully.');
+          } else {
+            this.notify.error(res.message || 'Could not delete record.');
+          }
+        },
+        error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not delete record.')
       });
     });
   }
@@ -407,10 +422,15 @@ export class MasterManagementComponent implements OnInit {
     else if (tab === 'customer') endpoint = 'customers';
     else if (tab === 'lookup') endpoint = 'lookups';
 
-    this.masterService.toggleStatus(endpoint, id).subscribe(res => {
-      if (res.success) {
-        this.loadData();
-      }
+    this.masterService.toggleStatus(endpoint, id).subscribe({
+      next: res => {
+        if (res.success) {
+          this.loadData();
+        } else {
+          this.notify.error(res.message || 'Could not update status.');
+        }
+      },
+      error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not update status.')
     });
   }
 }

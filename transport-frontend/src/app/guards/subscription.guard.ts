@@ -23,8 +23,12 @@ export const subscriptionGuard: CanActivateFn = (route, state) => {
       if (isCompanyAdmin) {
         router.navigate(['/renewal']);
       } else {
-        authService.logout().subscribe(() => {
-          router.navigate(['/login'], { queryParams: { expired: 'true' } });
+        authService.logout().subscribe({
+          next: () => router.navigate(['/login'], { queryParams: { expired: 'true' } }),
+          error: () => {
+            authService.clearLocalSession();
+            router.navigate(['/login'], { queryParams: { expired: 'true' } });
+          }
         });
       }
       return false;

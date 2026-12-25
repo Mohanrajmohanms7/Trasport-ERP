@@ -240,9 +240,10 @@ public class TripService {
 
         Long previousVehicleId = existing.getVehicle() == null ? null : existing.getVehicle().getId();
         Long previousDriverId = existing.getDriver() == null ? null : existing.getDriver().getId();
-        if (completed && operationalGuards != null && details.getTripDate() != null) {
-            // Payroll counts completed trips by date: keep approved / paid months stable.
-            operationalGuards.assertPayrollMonthOpen(previousDriverId, existing.getTripDate(), details.getTripDate());
+        if (completed && operationalGuards != null) {
+            // Payroll counts completed trips by date: keep approved / paid months stable even when the date itself is unchanged.
+            operationalGuards.assertPayrollMonthOpen(previousDriverId, existing.getTripDate(),
+                    details.getTripDate() != null ? details.getTripDate() : existing.getTripDate());
         }
         if (!completed) {
             // Vehicle/driver cannot change after the truck has delivered.
@@ -644,7 +645,10 @@ public class TripService {
 
     @Transactional
     public Trip dispatchTrip(Long id, String dispatchedByUsername) {
-        Trip trip = getTripById(id);
+        Trip trip = tripRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Trip not found with ID: " + id));
+        tenantAccess.assertOwned(trip.getCompanyId());
+        tenantAccess.assertBranchAccess(trip.getBranchId());
         requireStatus(trip, "PLANNED", "dispatched");
         if (trip.getVehicle() == null || trip.getDriver() == null) {
             throw new BusinessValidationException("Vehicle And Driver Required", "TRIP_DISPATCH_UNASSIGNED",
@@ -673,7 +677,10 @@ public class TripService {
 
     @Transactional
     public Trip completeTrip(Long id, String completedByUsername) {
-        Trip trip = getTripById(id);
+        Trip trip = tripRepository.findAndLockById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Trip not found with ID: " + id));
+        tenantAccess.assertOwned(trip.getCompanyId());
+        tenantAccess.assertBranchAccess(trip.getBranchId());
         requireStatus(trip, "DISPATCHED", "completed");
         trip.setStatus("COMPLETED");
         trip.setUpdatedBy(completedByUsername);

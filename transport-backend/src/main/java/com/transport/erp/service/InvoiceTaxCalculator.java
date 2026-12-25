@@ -116,6 +116,7 @@ public final class InvoiceTaxCalculator {
                     share = money(discount.multiply(preDiscount).divide(subtotal, 10, RoundingMode.HALF_UP));
                 }
                 if (share.compareTo(preDiscount) > 0) share = preDiscount;
+                if (share.signum() < 0) share = BigDecimal.ZERO;
                 discountLeft = discountLeft.subtract(share);
 
                 BigDecimal taxable = preDiscount.subtract(share);

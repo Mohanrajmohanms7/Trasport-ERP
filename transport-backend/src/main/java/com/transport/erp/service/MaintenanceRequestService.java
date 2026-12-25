@@ -388,7 +388,9 @@ public class MaintenanceRequestService {
             throw vehicleRequired();
         }
         tenantAccess.assertCompanyAccess(vehicle.getCompanyId());
-        assertBranch(vehicle.getBranchId(), user, "Access denied: Vehicle belongs to another branch.");
+        if (!isDriverOnly(user)) {
+            assertBranch(vehicle.getBranchId(), user, "Access denied: Vehicle belongs to another branch.");
+        }
         return vehicle;
     }
 

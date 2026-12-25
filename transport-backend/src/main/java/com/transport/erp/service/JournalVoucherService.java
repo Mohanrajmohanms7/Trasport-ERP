@@ -78,13 +78,18 @@ public class JournalVoucherService {
             throw new IllegalArgumentException("Debit account and credit account cannot be the same account.");
         }
 
-        // Load debit and credit accounts — must belong to caller's company
-        ChartOfAccount debitAcc = accountRepository.findById(voucher.getDebitAccount().getId())
-                .orElseThrow(() -> new IllegalArgumentException("Debit Account not found"));
+        // Lock debit and credit accounts in ascending ID order to avoid deadlocks and optimistic-lock collisions.
+        Long debitId = voucher.getDebitAccount().getId();
+        Long creditId = voucher.getCreditAccount().getId();
+        Long firstId = debitId < creditId ? debitId : creditId;
+        Long secondId = debitId < creditId ? creditId : debitId;
+        ChartOfAccount firstAcc = accountRepository.findByIdForUpdate(firstId)
+                .orElseThrow(() -> new IllegalArgumentException(firstId.equals(debitId) ? "Debit Account not found" : "Credit Account not found"));
+        ChartOfAccount secondAcc = accountRepository.findByIdForUpdate(secondId)
+                .orElseThrow(() -> new IllegalArgumentException(secondId.equals(debitId) ? "Debit Account not found" : "Credit Account not found"));
+        ChartOfAccount debitAcc = firstId.equals(debitId) ? firstAcc : secondAcc;
+        ChartOfAccount creditAcc = firstId.equals(creditId) ? firstAcc : secondAcc;
         tenantAccess.assertOwned(debitAcc.getCompanyId());
-
-        ChartOfAccount creditAcc = accountRepository.findById(voucher.getCreditAccount().getId())
-                .orElseThrow(() -> new IllegalArgumentException("Credit Account not found"));
         tenantAccess.assertOwned(creditAcc.getCompanyId());
 
         // Update running balances (ASSET/EXPENSE increase on Debit, decrease on Credit; LIABILITY/EQUITY/INCOME increase on Credit, decrease on Debit)

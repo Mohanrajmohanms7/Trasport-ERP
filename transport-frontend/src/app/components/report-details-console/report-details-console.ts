@@ -698,10 +698,14 @@ export class ReportDetailsConsoleComponent implements OnInit {
       selectedColumnsJson: JSON.stringify(columnsArray)
     };
 
-    this.reportMgmtService.createTemplate(payload).subscribe(() => {
-      this.showTemplateEditor.set(false);
-      this.templateForm.reset({ reportType: 'FLEET' });
-      this.loadTemplates();
+    this.reportMgmtService.createTemplate(payload).subscribe({
+      next: () => {
+        this.showTemplateEditor.set(false);
+        this.templateForm.reset({ reportType: 'FLEET' });
+        this.loadTemplates();
+        this.notify.success('Report template saved.');
+      },
+      error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not save report template.')
     });
   }
 
@@ -715,7 +719,13 @@ export class ReportDetailsConsoleComponent implements OnInit {
     });
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed && tpl.id) {
-        this.reportMgmtService.deleteTemplate(tpl.id).subscribe(() => this.loadTemplates());
+        this.reportMgmtService.deleteTemplate(tpl.id).subscribe({
+          next: () => {
+            this.loadTemplates();
+            this.notify.success('Report template deleted.');
+          },
+          error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not delete report template.')
+        });
       }
     });
   }
@@ -730,10 +740,14 @@ export class ReportDetailsConsoleComponent implements OnInit {
       active: true
     };
 
-    this.reportMgmtService.createSchedule(payload).subscribe(() => {
-      this.showScheduleEditor.set(false);
-      this.scheduleForm.reset({ cronExpression: '0 0 12 * * ?' });
-      this.loadSchedules();
+    this.reportMgmtService.createSchedule(payload).subscribe({
+      next: () => {
+        this.showScheduleEditor.set(false);
+        this.scheduleForm.reset({ cronExpression: '0 0 12 * * ?' });
+        this.loadSchedules();
+        this.notify.success('Scheduled report saved.');
+      },
+      error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not save scheduled report.')
     });
   }
 
@@ -747,7 +761,13 @@ export class ReportDetailsConsoleComponent implements OnInit {
     });
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed && sch.id) {
-        this.reportMgmtService.deleteSchedule(sch.id).subscribe(() => this.loadSchedules());
+        this.reportMgmtService.deleteSchedule(sch.id).subscribe({
+          next: () => {
+            this.loadSchedules();
+            this.notify.success('Scheduled report deleted.');
+          },
+          error: e => this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not delete scheduled report.')
+        });
       }
     });
   }
