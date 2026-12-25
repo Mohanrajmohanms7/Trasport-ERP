@@ -78,7 +78,7 @@ export class PaymentMgmtService {
   }
 
   exportReceiptsXlsx(): Observable<Blob> {
-    return this.http.get('/api/v1/customer-receipts/export/xlsx', { responseType: 'blob' });
+    return this.http.get('/api/v1/receipts/export/xlsx', { responseType: 'blob' });
   }
 
   // Outstanding Invoices API

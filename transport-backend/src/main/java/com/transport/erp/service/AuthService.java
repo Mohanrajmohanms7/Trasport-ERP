@@ -174,6 +174,7 @@ public class AuthService {
         AppUser user = userRepository.findByUsernameAndIsDeletedFalse(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
         refreshTokenService.deleteByUserId(user.getId());
+        loginAttempts.revokeSessions(user.getId());
         auditService.log(username, "USER_LOGOUT", "app_users", user.getId(), ipAddress, "User logged out successfully");
     }
 
@@ -385,6 +386,10 @@ public class AuthService {
     public Company renewSubscription(String username, Long planId, String paymentMethod) {
         AppUser user = userRepository.findByUsernameAndIsDeletedFalse(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+        boolean isSuper = user.getRoles() != null && user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode()));
+        if (!isSuper) {
+            throw new org.springframework.security.access.AccessDeniedException("Only a platform administrator can renew or change a subscription until online payments are enabled.");
+        }
         
         if (user.getCompanyId() == null) {
             throw new IllegalArgumentException("User is not associated with any company.");

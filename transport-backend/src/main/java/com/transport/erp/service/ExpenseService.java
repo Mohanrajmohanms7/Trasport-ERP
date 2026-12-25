@@ -26,6 +26,12 @@ public class ExpenseService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private OperationalGuards operationalGuards;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.transport.erp.repository.VehicleRepository vehicleRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.transport.erp.repository.DriverRepository driverRepository;
+
     @org.springframework.beans.factory.annotation.Autowired
     private ApprovalPolicyService approvalPolicy;
 
@@ -103,6 +109,7 @@ public class ExpenseService {
         if (operationalGuards != null && expense.getTrip() != null && expense.getTrip().getId() != null) {   // expense on a trip = that trip's vehicle / driver
             operationalGuards.assertMatchesTrip(expense.getTrip().getId(), expense.getCompanyId(), (expense.getVehicle() != null ? expense.getVehicle().getId() : null), (expense.getDriver() != null ? expense.getDriver().getId() : null), "expense");
         }
+        assertVehicleAndDriverOwned(expense);
         Expense saved = expenseRepository.save(expense);
 
         auditService.log(username, "EXPENSE_CREATED", "expenses", saved.getId(), null,
@@ -143,6 +150,7 @@ public class ExpenseService {
         existing.setGstAmount(details.getGstAmount());
         BigDecimal amt = details.getAmount() != null ? details.getAmount() : BigDecimal.ZERO;
         assertAmounts(amt, details.getGstAmount());
+        assertNotCustomerPaidBata(existing);
         BigDecimal gst = details.getGstAmount() != null ? details.getGstAmount() : BigDecimal.ZERO;
         existing.setTotalAmount(amt.add(gst));
         existing.setPaymentMethod(details.getPaymentMethod());
@@ -152,6 +160,7 @@ public class ExpenseService {
         if (operationalGuards != null && existing.getTrip() != null && existing.getTrip().getId() != null) {   // expense on a trip = that trip's vehicle / driver
             operationalGuards.assertMatchesTrip(existing.getTrip().getId(), existing.getCompanyId(), (existing.getVehicle() != null ? existing.getVehicle().getId() : null), (existing.getDriver() != null ? existing.getDriver().getId() : null), "expense");
         }
+        assertVehicleAndDriverOwned(existing);
         Expense saved = expenseRepository.save(existing);
 
         auditService.log(username, "EXPENSE_UPDATED", "expenses", saved.getId(), null,
@@ -166,6 +175,13 @@ public class ExpenseService {
                 .orElseThrow(() -> new IllegalArgumentException("Expense not found with ID: " + id));
 
         tenantAccess.assertOwned(expense.getCompanyId());
+        assertNotCustomerPaidBata(expense);
+        assertVehicleAndDriverOwned(expense);
+        if (operationalGuards != null && expense.getTrip() != null && expense.getTrip().getId() != null) {
+            operationalGuards.assertMatchesTrip(expense.getTrip().getId(), expense.getCompanyId(),
+                    (expense.getVehicle() != null ? expense.getVehicle().getId() : null),
+                    (expense.getDriver() != null ? expense.getDriver().getId() : null), "expense");
+        }
         approvalPolicy.assertDifferentApprover(expense.getCompanyId(), expense.getCreatedBy(), username, "Expense " + expense.getExpenseNumber());
         AppUser currentUser = tenantAccess.requireCurrentUser();
         if (!tenantAccess.isSuperAdmin(currentUser)) {
@@ -412,4 +428,25 @@ public class ExpenseService {
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.transport.erp.repository.TripRepository tripRepoBata;
+
+    /** Ensures an expense's linked vehicle and driver belong to the same company (even when unlinked from a trip). */
+    private void assertVehicleAndDriverOwned(Expense e) {
+        if (e.getCompanyId() == null) return;
+        if (e.getVehicle() != null && e.getVehicle().getId() != null && vehicleRepository != null) {
+            vehicleRepository.findById(e.getVehicle().getId())
+                    .ifPresent(v -> {
+                        if (v.getCompanyId() != null && !v.getCompanyId().equals(e.getCompanyId())) {
+                            throw new org.springframework.security.access.AccessDeniedException("Access denied: Vehicle belongs to another company.");
+                        }
+                    });
+        }
+        if (e.getDriver() != null && e.getDriver().getId() != null && driverRepository != null) {
+            driverRepository.findById(e.getDriver().getId())
+                    .ifPresent(d -> {
+                        if (d.getCompanyId() != null && !d.getCompanyId().equals(e.getCompanyId())) {
+                            throw new org.springframework.security.access.AccessDeniedException("Access denied: Driver belongs to another company.");
+                        }
+                    });
+        }
+    }
 }

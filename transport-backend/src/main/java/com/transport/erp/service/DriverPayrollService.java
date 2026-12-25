@@ -49,6 +49,7 @@ public class DriverPayrollService {
     @Autowired private DriverPayrollRepository payrollRepository;
     @Autowired private JournalVoucherRepository jvRepository;
     @Autowired private ChartOfAccountService coaService;
+    @Autowired(required = false) private ChartOfAccountRepository accountRepository;
     @Autowired private TenantAccessService tenantAccess;
     @Autowired private TenantParentAccess parentAccess;
     @Autowired private AuditService auditService;
@@ -552,6 +553,19 @@ public class DriverPayrollService {
         jv.setIsDeleted(false);
         jv.setCreatedBy(username);
         jv.setUpdatedBy(username);
+        // Keep ChartOfAccount running balances in sync with posted payroll JVs (same rule as JournalVoucherService).
+        if (debit != null) {
+            java.math.BigDecimal bal = debit.getRunningBalance() == null ? java.math.BigDecimal.ZERO : debit.getRunningBalance();
+            debit.setRunningBalance(("ASSET".equalsIgnoreCase(debit.getAccountType()) || "EXPENSE".equalsIgnoreCase(debit.getAccountType()))
+                    ? bal.add(amount) : bal.subtract(amount));
+            if (accountRepository != null) accountRepository.save(debit);
+        }
+        if (credit != null) {
+            java.math.BigDecimal bal = credit.getRunningBalance() == null ? java.math.BigDecimal.ZERO : credit.getRunningBalance();
+            credit.setRunningBalance(("ASSET".equalsIgnoreCase(credit.getAccountType()) || "EXPENSE".equalsIgnoreCase(credit.getAccountType()))
+                    ? bal.subtract(amount) : bal.add(amount));
+            if (accountRepository != null) accountRepository.save(credit);
+        }
         return jvRepository.save(jv);
     }
 

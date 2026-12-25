@@ -18,7 +18,7 @@ export const routes: Routes = [
     path: '',
     component: AppShellComponent,
     canActivate: [authGuard, subscriptionGuard],
-    canActivateChild: [featureGuard],
+    canActivateChild: [authGuard, subscriptionGuard, featureGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', loadComponent: () => import('./components/dashboard/dashboard').then(m => m.DashboardComponent), canActivate: [setupGuard] },

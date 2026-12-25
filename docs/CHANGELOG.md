@@ -8,6 +8,12 @@ module documents listed in [`README.md`](README.md).
 |---|---|
 | Latest migration on `main` | V92 (role module permissions) |
 
+## 2026-12-25
+- **Fix: audit Batch 1 & 2 — security blockers, GL drift, and broken flows** (no migration)
+  - Security: `POST /api/v1/auth/renew-subscription` restricted to `SUPER_ADMIN` until payment verification exists; `forcePasswordChange` enforced even when `companyId` is null; `logout` revokes JWT sessions (`tokenVersion`); DB-stored file downloads (`StoredFile`) enforce `FAMILY_EXPENSE` admin-only, driver ownership, and branch checks; `/api/v1/sales-invoices` added to `RolePermissionService` `invoices` module (V92); `authGuard` and `subscriptionGuard` added to `canActivateChild` in `app.routes.ts`.
+  - Money & GL: `DriverPayrollService.postJv` updates `ChartOfAccount.runningBalance`; `PayablesService.pay` rejects duplicate `billId` allocations; legacy `CustomerReceiptService.createReceipt` stays `DRAFT` (no double ledger posting), validates positive amount and date; `ExpenseService` re-checks `assertNotCustomerPaidBata` & `assertMatchesTrip` on update/approve and verifies vehicle/driver company ownership; `ExpenseRepository.sumDriverBata` scoped to driver's company; removed hardcoded `branchId = 1L` fallback in `FuelEntryService` and `FuelRequestService`.
+  - Broken flows: Driver App litres-only fuel requests (`amount = 0`) allowed for `DRIVER`-only logins; fixed 404 Excel export URLs for Fuel (`/api/v1/fuel/export/xlsx`) and Receipts (`/api/v1/receipts/export/xlsx`).
+
 ## 2026-12-23
 - **Docs: bring `HANDOVER.md` up to date with `V92` and live codebase** (docs only)
   - Updated migration range (`V1…V77` → `V1…V92`, next `V93`), documented the `RoleService`/`UserService`/`user-role-management` fixes, removed the stale "force password change UI not built" note (already in `platform-admin.html`), clarified that same-unit payload checks (`V90`) are built, and listed remaining unbuilt items from `ACCESS_CONTROL.md`.

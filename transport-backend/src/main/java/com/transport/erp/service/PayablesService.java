@@ -271,8 +271,12 @@ public class PayablesService {
         List<Allocation> plan = new ArrayList<>();
         if (allocations != null && !allocations.isEmpty()) {
             BigDecimal sum = BigDecimal.ZERO;
+            Set<Long> seenBills = new HashSet<>();
             for (Allocation a : allocations) {
                 if (a.amount() == null || a.amount().signum() <= 0) continue;
+                if (!seenBills.add(a.billId())) {
+                    throw invalid("Duplicate Bill", "SUPPLIER_PAYMENT_DUP_BILL", "Bill " + a.billId() + " is listed more than once in this payment.", "Combine the amounts into one row per bill.");
+                }
                 SupplierBill b = byId.get(a.billId());
                 if (b == null) throw invalid("Bill Not Open", "SUPPLIER_PAYMENT_BILL", "Bill " + a.billId() + " is not an open bill of this supplier.", "Pick from the open bills.");
                 if (money(a.amount()).compareTo(b.getBalance()) > 0) {
