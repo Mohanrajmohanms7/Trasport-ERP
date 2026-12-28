@@ -388,6 +388,7 @@ export class AppShellComponent implements OnDestroy {
     {
       groupName: 'OPERATIONS',
       items: [
+        { label: 'Quick Trip', route: '/quick-trip', icon: 'bolt' },
         { label: 'Bookings', route: '/bookings', icon: 'receipt_long' },
         { label: 'Trips & Dispatch', route: '/trips-planning', icon: 'map' },
         { label: 'Fuel', route: '/fuel-logs', icon: 'local_gas_station' },
@@ -532,6 +533,7 @@ export class AppShellComponent implements OnDestroy {
       if (segment === 'customers') return 'Customer Master';
       if (segment === 'masters') return 'Branch Master';
       if (segment === 'materials-quarries') return 'Material & Quarry';
+      if (segment === 'quick-trip') return 'Quick Trip';
       if (segment === 'bookings') return 'Bookings';
       if (segment === 'trips-planning') return 'Trips & Dispatch';
       if (segment === 'fuel-logs') return 'Fuel';

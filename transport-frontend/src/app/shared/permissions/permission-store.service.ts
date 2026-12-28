@@ -16,7 +16,7 @@ export class PermissionStore {
   private static readonly ROUTES: [string, string][] = [
     ['/dashboard', 'dashboard'], ['/customers', 'masters'], ['/materials-quarries', 'masters'], ['/suppliers', 'masters'],
     ['/masters', 'masters'], ['/vehicles', 'vehicles'], ['/drivers', 'drivers'], ['/bookings', 'bookings'],
-    ['/trips-planning', 'trips'], ['/dispatch-loads', 'trips'], ['/fuel-logs', 'fuel'], ['/expense-logs', 'expenses'],
+    ['/trips-planning', 'trips'], ['/dispatch-loads', 'trips'], ['/quick-trip', 'trips'], ['/fuel-logs', 'fuel'], ['/expense-logs', 'expenses'],
     ['/maintenance-requests', 'maintenance'], ['/work-orders', 'maintenance'], ['/spare-parts', 'maintenance'], ['/inventory', 'maintenance'],
     ['/billing-invoices', 'invoices'], ['/payment-logs', 'receipts'], ['/payables', 'payables'], ['/accounts-ledger', 'accounts'],
     ['/driver-payroll', 'payroll'], ['/reports', 'reports'], ['/users-roles', 'settings'], ['/branches', 'settings'],
