@@ -78,8 +78,13 @@ html.dark body,
 }
 
 /* Enable scrolling only on auth/public pages when rendering outside app-shell */
-body:has(.min-h-screen.flex-col.md\:flex-row) {
-  overflow: auto !important;
+html:has(app-renewal),
+body:has(.min-h-screen.flex-col.md\:flex-row),
+body:has(app-renewal),
+app-root:has(app-renewal) {
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100%;
 }
 
 /* Custom Scrollbars */
