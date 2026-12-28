@@ -107,6 +107,8 @@ public final class FeatureCatalog {
         crud("suppliers", "/api/v1/suppliers");
 
         group("Operations");
+        module("quick-trip", "Quick Trip", "One-screen daily entry: Booking, Trip, Fuel, Bata, Invoice & Receipt in one step", false, "/quick-trip",
+                all("/api/v1/quick-trips/**"), all("/api/v1/quick-trips"));
         module("bookings", "Bookings", "Customer orders", false, "/bookings", all("/api/v1/bookings/**"), all("/api/v1/bookings"));
         crud("bookings", "/api/v1/bookings");
         action("bookings", "approve", "Approve / reject / close", "", only("/api/v1/bookings/*/approve", "POST"), only("/api/v1/bookings/*/reject", "POST"), only("/api/v1/bookings/*/close", "POST"));

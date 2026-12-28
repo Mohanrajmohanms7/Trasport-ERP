@@ -51,6 +51,7 @@ export const routes: Routes = [
       { path: 'driver-payroll', loadComponent: () => import('./components/driver-payroll-console/driver-payroll-console').then(m => m.DriverPayrollConsoleComponent) },
       { path: 'customers', loadComponent: () => import('./components/customer-details-console/customer-details-console').then(m => m.CustomerDetailsConsoleComponent) },
       { path: 'materials-quarries', loadComponent: () => import('./components/material-quarry-console/material-quarry-console').then(m => m.MaterialQuarryConsoleComponent) },
+      { path: 'quick-trip', loadComponent: () => import('./components/quick-trip/quick-trip').then(m => m.QuickTripComponent) },
       { path: 'bookings', loadComponent: () => import('./components/booking-details-console/booking-details-console').then(m => m.BookingDetailsConsoleComponent) },
       { path: 'driver-app', loadComponent: () => import('./components/driver-app/driver-app').then(m => m.DriverAppComponent) },
       { path: 'dispatch-loads', loadComponent: () => import('./components/trip-details-console/dispatch-loads-page').then(m => m.DispatchLoadsPageComponent) },

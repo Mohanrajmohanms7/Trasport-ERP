@@ -8,6 +8,12 @@ module documents listed in [`README.md`](README.md).
 |---|---|
 | Latest migration on `main` | V92 (role module permissions) |
 
+## 2026-12-28
+- **Feature: Quick Trip single-entry daily workflow** (no migration, **ON by default for all clients**)
+  - Added `quick-trip` module in `FeatureCatalog` (Platform Admin → Feature Access toggle, default ON for all clients).
+  - Backend: `POST /api/v1/quick-trips` (`QuickTripController`, `QuickTripService`, `QuickTripDTO`) runs Booking → Trip → optional Fuel / Bata (customer-paid or owner expense) → optional GST Invoice → optional Customer Receipt inside one transaction, reusing existing services and enforcing V92 role permissions up front.
+  - Frontend: `/quick-trip` screen + sidebar link at the top of **OPERATIONS** (`bolt`), with auto-filled regular driver, live GST total preview, permission-aware buttons (`Save Trip`, `Save & Complete`, `Save, Bill & Download PDF`), automatic Tax Invoice PDF download, and completion summary card.
+
 ## 2026-12-25
 - **Fix: audit Batch 3 & 4 — locking, branch isolation, calculations, and frontend reliability** (no migration)
   - Locking & concurrency: pessimistic locks (`findAndLockById` / `findByIdForUpdate`) and branch write checks on `BookingService` (approve/reject/delete), `TripService` (dispatch/complete), `SalesInvoiceService` (update/delete), `ExpenseService` (reject + DRAFT/SUBMITTED guard), `FuelEntryService` (update/delete), `PayablesService` (bill lock, branch checks, sorted bill unlock on cancel), `CustomerReceiptService` (sorted active allocations + idempotent multi-JV reversal using each JV's own amount), and `JournalVoucherService` (ascending-ID `ChartOfAccount` row locks + reject soft-deleted accounts).
