@@ -9,6 +9,8 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-28
+- **UI: modern responsive redesign of `/renewal` page** (frontend only)
+  - Full-page light/dark-mode-aware layout with sticky top bar, hero status banner (Expired vs Early Renewal), skeleton loading, clean responsive plan grid (fixed invalid `slate-350`/`450`/`850` classes, `0` limits shown as `Unlimited`), and a **Copy Renewal Request** action for client admins (keeps direct `Renew & Reactivate` strictly for `SUPER_ADMIN`, matching Batch 1 security fix). Fixed `logout()` error cleanup.
 - **Feature: Quick Trip single-entry daily workflow** (no migration, **ON by default for all clients**)
   - Added `quick-trip` module in `FeatureCatalog` (Platform Admin → Feature Access toggle, default ON for all clients).
   - Backend: `POST /api/v1/quick-trips` (`QuickTripController`, `QuickTripService`, `QuickTripDTO`) runs Booking → Trip → optional Fuel / Bata (customer-paid or owner expense) → optional GST Invoice → optional Customer Receipt inside one transaction, reusing existing services and enforcing V92 role permissions up front.

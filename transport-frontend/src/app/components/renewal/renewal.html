@@ -1,109 +1,197 @@
-<div class="min-h-screen bg-slate-900 flex items-center justify-center p-6 text-slate-100 font-sans">
-  <div class="w-full max-w-4xl bg-slate-800 border border-slate-700/60 rounded-xl shadow-2xl overflow-hidden p-6 md:p-8 space-y-6">
-    
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-700 pb-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="material-icons text-amber-500 font-bold">warning</span>
-          <h1 class="text-lg font-bold text-white tracking-wide">Subscription Period Expired</h1>
+<div class="min-h-screen w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+  <!-- Clean Top Bar -->
+  <header class="sticky top-0 z-20 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+          TF
         </div>
-        <p class="text-xs text-slate-400 mt-1">
-          Your company SaaS ERP subscription has expired. Standard access is locked until a renewal plan is activated.
-        </p>
-      </div>
-      <button (click)="logout()" class="mt-3 md:mt-0 flex items-center gap-1 px-3 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded text-xs font-semibold self-start md:self-auto transition">
-        <span class="material-icons text-xs">logout</span> Logout Session
-      </button>
-    </div>
-
-    <!-- Notifications -->
-    <div *ngIf="errorMessage()" class="p-3 bg-rose-950/30 border border-rose-900 text-rose-300 rounded text-xs">
-      {{ errorMessage() }}
-    </div>
-    <div *ngIf="successMessage()" class="p-3 bg-emerald-950/30 border border-emerald-900 text-emerald-300 rounded text-xs font-semibold">
-      {{ successMessage() }}
-    </div>
-
-    <!-- Plans Catalog Grid -->
-    <div class="space-y-3">
-      <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Select Available Renewal Plan</h2>
-      
-      <div *ngIf="loading() && plans().length === 0" class="text-center py-10 text-slate-450 text-xs">
-        Loading renewal plans catalog...
-      </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div *ngFor="let plan of plans()" 
-             (click)="selectPlan(plan)"
-             [class.border-blue-500]="selectedPlan()?.id === plan.id" 
-             [class.bg-blue-950/10]="selectedPlan()?.id === plan.id"
-             [class.ring-2]="selectedPlan()?.id === plan.id"
-             [class.ring-blue-500/30]="selectedPlan()?.id === plan.id"
-             class="pricing-card cursor-pointer border border-slate-700 bg-slate-850 p-4 rounded-lg flex flex-col justify-between hover:border-slate-600 transition space-y-4">
-          
-          <div class="space-y-1">
-            <div class="flex justify-between items-start">
-              <span class="text-[9px] font-bold bg-slate-700 text-slate-300 px-2 py-0.5 rounded uppercase tracking-wider font-mono">{{ plan.code }}</span>
-              <span *ngIf="selectedPlan()?.id === plan.id" class="text-blue-400 font-bold text-xs flex items-center gap-0.5">
-                <span class="material-icons text-[10px]">check_circle</span> Selected
-              </span>
-            </div>
-            <h3 class="font-bold text-white text-sm pt-1">{{ plan.name }}</h3>
-            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed" [title]="plan.description">{{ plan.description || 'No plan description provided.' }}</p>
-          </div>
-
-          <div class="space-y-3 pt-2">
-            <!-- Price -->
-            <div class="border-t border-slate-700/50 pt-2 flex items-baseline gap-1">
-              <span class="text-xl font-bold text-white">₹{{ plan.price | number:'1.2-2' }}</span>
-              <span class="text-[10px] text-slate-400">/ {{ plan.billingPeriod }}</span>
-            </div>
-
-            <!-- Limits List -->
-            <ul class="text-[10px] text-slate-350 space-y-1">
-              <li class="flex items-center gap-1">
-                <span class="material-icons text-[10px] text-slate-500">group</span>
-                <span>{{ plan.maxUsers }} Max Allowed Users</span>
-              </li>
-              <li class="flex items-center gap-1">
-                <span class="material-icons text-[10px] text-slate-500">local_shipping</span>
-                <span>{{ plan.maxVehicles }} Fleet Vehicles</span>
-              </li>
-              <li class="flex items-center gap-1">
-                <span class="material-icons text-[10px] text-slate-500">description</span>
-                <span>{{ plan.maxInvoices }} Monthly Invoices</span>
-              </li>
-            </ul>
+        <div class="min-w-0">
+          <div class="text-sm font-bold tracking-tight truncate">TransaFlow</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            {{ brand()?.companyName || 'Subscription & Plans' }}
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Renewal Form Controls -->
-    <div *ngIf="selectedPlan()" class="bg-slate-850 border border-slate-700 p-4 rounded-lg grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-      <div class="space-y-1.5">
-        <h3 class="text-xs font-bold text-white">Billing Configuration</h3>
-        <p class="text-[11px] text-slate-400">
-          Selected plan <strong>{{ selectedPlan()?.name }}</strong> will charge <strong>₹{{ selectedPlan()?.price | number:'1.2-2' }}</strong>. 
-          Re-activation takes effect instantly upon confirming payment.
-        </p>
-      </div>
-
-      <div class="flex flex-col md:flex-row gap-3 items-end md:justify-end">
-        <div class="flex flex-col gap-1 w-full md:w-56 text-left">
-          <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Payment Method</label>
-          <select [(ngModel)]="paymentMethod" class="px-2 py-1.5 bg-slate-900 border border-slate-700 rounded text-xs text-white w-full focus:border-blue-500 focus:outline-none">
-            <option *ngFor="let opt of paymentMethods" [value]="opt.value">{{ opt.label }}</option>
-          </select>
-        </div>
-
-        <button (click)="renew()" [disabled]="loading()" class="w-full md:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold flex items-center justify-center gap-1 transition shadow-lg shadow-blue-500/20 disabled:opacity-50">
-          <span *ngIf="loading()" class="material-icons animate-spin text-xs">sync</span>
-          <span>Renew & Reactivate Account</span>
+      <div class="flex items-center gap-2 shrink-0">
+        @if (!isExpired()) {
+          <a routerLink="/dashboard"
+             class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+            <span class="material-icons text-sm">arrow_back</span>
+            <span class="hidden sm:inline">Back to App</span>
+          </a>
+        }
+        <button type="button" (click)="logout()"
+                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span class="material-icons text-sm">logout</span>
+          <span>Sign out</span>
         </button>
       </div>
     </div>
+  </header>
 
-  </div>
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <!-- Hero Status Banner -->
+    <section class="text-center max-w-2xl mx-auto space-y-3">
+      @if (isExpired()) {
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-900">
+          <span class="material-icons text-sm">lock</span> Subscription Expired
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Renew your plan to continue</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Your TransaFlow data is completely safe. Choose a plan below and share your renewal request with our support team to reactivate immediately.
+        </p>
+      } @else {
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900">
+          <span class="material-icons text-sm">event</span> Plan Renewal
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Simple plans for your transport business</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Compare available plans below and request a renewal or upgrade anytime without losing any data.
+        </p>
+      }
+    </section>
+
+    <!-- Alerts -->
+    @if (errorMessage()) {
+      <div class="max-w-3xl mx-auto p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs sm:text-sm flex items-center gap-2">
+        <span class="material-icons text-base shrink-0">error_outline</span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+    @if (successMessage()) {
+      <div class="max-w-3xl mx-auto p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm flex items-center gap-2 font-semibold">
+        <span class="material-icons text-base shrink-0">check_circle</span>
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+
+    <!-- Plans Grid -->
+    @if (loading() && plans().length === 0) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        @for (s of [1, 2, 3]; track s) {
+          <div class="h-64 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"></div>
+        }
+      </div>
+    } @else {
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        @for (plan of plans(); track plan.id) {
+          <button type="button" (click)="selectPlan(plan)"
+                  [class.border-blue-600]="selectedPlan()?.id === plan.id"
+                  [class.ring-2]="selectedPlan()?.id === plan.id"
+                  [class.ring-blue-600/25]="selectedPlan()?.id === plan.id"
+                  [class.shadow-lg]="selectedPlan()?.id === plan.id"
+                  class="plan-card text-left w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-sm hover:shadow-md hover:border-blue-400 dark:hover:border-blue-600 cursor-pointer">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
+                  {{ plan.code }}
+                </span>
+                @if (selectedPlan()?.id === plan.id) {
+                  <span class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+                    <span class="material-icons text-sm">check_circle</span> Selected
+                  </span>
+                }
+              </div>
+
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">{{ plan.name }}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 min-h-[2rem]">
+                  {{ plan.description || 'Complete transport ERP access for your fleet.' }}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-baseline gap-1.5">
+                <span class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
+                  @if ((plan.price || 0) <= 0) { Free } @else { ₹{{ plan.price | number:'1.0-0' }} }
+                </span>
+                @if ((plan.price || 0) > 0) {
+                  <span class="text-xs text-slate-500 dark:text-slate-400">/ {{ periodLabel(plan.billingPeriod) }}</span>
+                }
+              </div>
+            </div>
+
+            <ul class="space-y-2.5 text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <li class="flex items-center gap-2">
+                <span class="material-icons text-emerald-600 dark:text-emerald-400 text-base">check</span>
+                <span>{{ formatLimit(plan.maxUsers, 'staff logins') }}</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-icons text-emerald-600 dark:text-emerald-400 text-base">check</span>
+                <span>{{ formatLimit(plan.maxVehicles, 'active vehicles') }}</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-icons text-emerald-600 dark:text-emerald-400 text-base">check</span>
+                <span>{{ formatLimit(plan.maxInvoices, 'monthly invoices') }}</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-icons text-emerald-600 dark:text-emerald-400 text-base">check</span>
+                <span>Driver App (English &amp; Tamil)</span>
+              </li>
+            </ul>
+          </button>
+        } @empty {
+          <div class="col-span-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            No active plans are available right now. Please contact TransaFlow support.
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Action Summary Bar -->
+    @if (selectedPlan(); as sp) {
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Selected Plan</div>
+          <div class="text-lg font-extrabold text-slate-900 dark:text-white flex flex-wrap items-baseline gap-2">
+            <span>{{ sp.name }}</span>
+            <span class="text-base font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+              @if ((sp.price || 0) <= 0) { Free } @else { ₹{{ sp.price | number:'1.0-0' }} / {{ periodLabel(sp.billingPeriod) }} }
+            </span>
+          </div>
+          @if (isSuperAdmin()) {
+            <p class="text-xs text-slate-500 dark:text-slate-400">Platform Admin mode: activation applies immediately.</p>
+          } @else {
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Online payment is coming soon. Copy this renewal request and share it with TransaFlow support — we'll activate your account right after confirming payment.
+            </p>
+          }
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full lg:w-auto">
+          <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 sm:w-56">
+            <span>Preferred Payment Mode</span>
+            <select [(ngModel)]="paymentMethod"
+                    class="h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-normal text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none">
+              @for (opt of paymentMethods; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </label>
+
+          @if (isSuperAdmin()) {
+            <button type="button" (click)="renew()" [disabled]="loading()"
+                    class="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap">
+              @if (loading()) {
+                <span class="material-icons animate-spin text-base">sync</span>
+              }
+              <span>Renew &amp; Reactivate</span>
+            </button>
+          } @else {
+            <button type="button" (click)="copyRenewalRequest()"
+                    class="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+              <span class="material-icons text-base">{{ copied() ? 'check' : 'content_copy' }}</span>
+              <span>{{ copied() ? 'Request Copied!' : 'Copy Renewal Request' }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-500 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70">
+    Need help? Contact your TransaFlow administrator or support team. All your data stays safely preserved.
+  </footer>
 </div>
