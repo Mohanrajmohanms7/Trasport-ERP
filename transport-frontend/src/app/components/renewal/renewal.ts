@@ -59,6 +59,8 @@ export class RenewalComponent implements OnInit {
           if (sorted.length > 0 && !this.selectedPlan()) {
             this.selectedPlan.set(sorted[0]);
           }
+        } else {
+          this.errorMessage.set(res.message || 'Could not load subscription plans.');
         }
         this.loading.set(false);
       },

@@ -468,7 +468,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public List<SaaSPlan> getActivePlans() {
         return planRepository.findAll().stream()
-                .filter(p -> "ACTIVE".equals(p.getStatus()) && !p.getIsDeleted())
+                .filter(p -> "ACTIVE".equalsIgnoreCase(p.getStatus()) && !Boolean.TRUE.equals(p.getIsDeleted()))
                 .toList();
     }
 }

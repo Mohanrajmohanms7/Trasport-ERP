@@ -9,6 +9,10 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-28
+- **Fix: `/renewal` page scrolling & blank plans guard** (BE + FE)
+  - Enabled scrolling on `/renewal` (`styles.css` `html/body/app-root:has(app-renewal)` + `h-full overflow-y-auto` wrapper) — previously `html, body, app-root { overflow: hidden }` clipped the plans grid below the hero.
+  - Replaced blank `animate-pulse` boxes with a clear loading spinner, Retry button on empty state, and error display if `res.success` is false.
+  - Made `AuthService.getActivePlans()` null-safe (`equalsIgnoreCase` + `!Boolean.TRUE.equals(p.getIsDeleted())`).
 - **UI: modern responsive redesign of `/renewal` page** (frontend only)
   - Full-page light/dark-mode-aware layout with sticky top bar, hero status banner (Expired vs Early Renewal), skeleton loading, clean responsive plan grid (fixed invalid `slate-350`/`450`/`850` classes, `0` limits shown as `Unlimited`), and a **Copy Renewal Request** action for client admins (keeps direct `Renew & Reactivate` strictly for `SUPER_ADMIN`, matching Batch 1 security fix). Fixed `logout()` error cleanup.
 - **Feature: Quick Trip single-entry daily workflow** (no migration, **ON by default for all clients**)
