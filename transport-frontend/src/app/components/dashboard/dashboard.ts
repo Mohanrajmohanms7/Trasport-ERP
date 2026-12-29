@@ -4,6 +4,18 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { DashboardService, MaintenanceDueDashboardItem, MaintenanceDueDashboardResponse } from '../../services/dashboard.service';
 import { AuthService } from '../../services/auth.service';
+import { FeatureService } from '../../services/feature.service';
+import { formatInr } from '../../shared/whatsapp';
+
+interface ReminderAlert {
+  id: string;
+  level: 'danger' | 'warning';
+  icon: string;
+  title: string;
+  detail: string;
+  route: string;
+  actionLabel: string;
+}
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -189,8 +201,30 @@ export class DashboardComponent implements OnInit {
   loading = signal<boolean>(false);
   loadError = signal<string | null>(null);
 
+  readonly features = inject(FeatureService);
+
   notifications = signal<any[]>([]);
   activities = signal<any[]>([]);
+  readyToBillCount = signal<number | null>(null);
+  reminders = signal<ReminderAlert[]>([]);
+  remindersLoading = signal<boolean>(false);
+
+  readonly runningTripsCount = computed(() => {
+    const m = this.metrics();
+    return Number(m?.runningTrips ?? m?.tripsInProgress ?? m?.assignedTrips ?? 0);
+  });
+
+  readonly pendingPaymentsAmount = computed(() => {
+    const m = this.metrics();
+    return Number(m?.outstandingAmount ?? m?.outstandingTotal ?? 0);
+  });
+
+  readonly hasPendingPaymentsValue = computed(() => {
+    const m = this.metrics();
+    return m?.outstandingAmount != null || m?.outstandingTotal != null;
+  });
+
+  readonly isDriverView = computed(() => this.activeRole() === 'DRIVER');
 
   readonly maintenanceDueDashboard = computed<MaintenanceDueDashboardResponse | null>(() => {
     const data = this.metrics()?.maintenanceDueDashboard;
@@ -252,11 +286,16 @@ export class DashboardComponent implements OnInit {
     const roles = (this.authService.currentUser()?.roles || JSON.parse(localStorage.getItem('roles') || '[]')) as string[];
     return roles.some(r => ['COMPANY_ADMIN', 'ADMIN', 'SUPER_ADMIN'].includes(String(r).toUpperCase()));
   });
-  onBranchPick(v: string): void { this.branchId.set(v ? Number(v) : null); this.fetchMetrics(); }
+  onBranchPick(v: string): void {
+    this.branchId.set(v ? Number(v) : null);
+    this.fetchMetrics();
+    this.loadTodayCounters();
+  }
 
   ngOnInit() {
     this.activeRole.set(this.resolveViewRole());
     this.fetchMetrics();
+    this.loadTodayCounters();
     if (this.canPickBranch()) {
       this.http.get<any>('/api/v1/branches', { params: { size: '100' } }).subscribe({
         next: r => this.branches.set(((r?.data?.content ?? r?.data ?? []) as any[]).filter(b => (b.status || 'ACTIVE') !== 'INACTIVE')),
@@ -323,6 +362,136 @@ export class DashboardComponent implements OnInit {
   changeViewRole(role: string) {
     this.activeRole.set(role);
     this.fetchMetrics();
+    this.loadTodayCounters();
+  }
+
+  goTo(path: string): void {
+    this.router.navigate([path]);
+  }
+
+  private loadTodayCounters(): void {
+    const bId = this.branchId();
+    const baseParams: Record<string, string> = bId ? { branchId: String(bId) } : {};
+
+    if (!this.isDriverView()) {
+      this.http.get<any>('/api/v1/trips/ready-for-billing', { params: { ...baseParams, size: '1' } }).subscribe({
+        next: r => {
+          const d = r?.data;
+          const count = Array.isArray(d) ? d.length
+            : (typeof d?.totalElements === 'number' ? d.totalElements : (Array.isArray(d?.content) ? d.content.length : 0));
+          this.readyToBillCount.set(count);
+        },
+        error: () => this.readyToBillCount.set(null)
+      });
+    } else {
+      this.readyToBillCount.set(null);
+    }
+
+    this.loadReminders(baseParams);
+  }
+
+  private loadReminders(baseParams: Record<string, string>): void {
+    const role = this.activeRole();
+    if (role === 'DRIVER') {
+      this.reminders.set([]);
+      return;
+    }
+    this.remindersLoading.set(true);
+    const items: ReminderAlert[] = [];
+    const showFinance = ['ADMIN', 'OWNER', 'ACCOUNTANT'].includes(role);
+    let pending = showFinance ? 3 : 1;
+    const finish = () => {
+      if (--pending <= 0) {
+        items.sort((a, b) => (a.level === b.level ? 0 : a.level === 'danger' ? -1 : 1));
+        this.reminders.set(items);
+        this.remindersLoading.set(false);
+      }
+    };
+
+    // 1. Lorry Insurance / Fitness (FC) / Permit & Driver Licence expiries (next 30 days + expired)
+    this.http.get<any>('/api/v1/report-hub/run/compliance-expiry', { params: { ...baseParams, days: '30' } }).subscribe({
+      next: r => {
+        const rows: any[] = r?.data?.rows || [];
+        const expired = rows.filter(x => Number(x.days_left) < 0 || String(x.state || '').toUpperCase() === 'EXPIRED');
+        const soon = rows.filter(x => !expired.includes(x));
+        if (expired.length) {
+          const sample = expired.slice(0, 2).map(x => `${x.name} (${x.document})`).join(', ');
+          items.push({
+            id: 'doc-expired',
+            level: 'danger',
+            icon: 'gpp_bad',
+            title: `${expired.length} document${expired.length === 1 ? '' : 's'} EXPIRED`,
+            detail: sample + (expired.length > 2 ? ` +${expired.length - 2} more` : ''),
+            route: '/vehicles',
+            actionLabel: 'Check'
+          });
+        }
+        if (soon.length) {
+          const vehicleCount = soon.filter(x => String(x.kind || '').toLowerCase().includes('vehicle')).length;
+          const driverCount = soon.filter(x => String(x.kind || '').toLowerCase().includes('driver')).length;
+          const parts: string[] = [];
+          if (vehicleCount) parts.push(`${vehicleCount} lorry (Ins/FC/Permit)`);
+          if (driverCount) parts.push(`${driverCount} driver licence`);
+          items.push({
+            id: 'doc-soon',
+            level: 'warning',
+            icon: 'event_busy',
+            title: `${soon.length} document${soon.length === 1 ? '' : 's'} expiring in 30 days`,
+            detail: parts.join(' · ') || 'Insurance, FC, Permit or Licence due soon',
+            route: vehicleCount ? '/vehicles' : '/drivers',
+            actionLabel: 'Renew'
+          });
+        }
+        finish();
+      },
+      error: finish
+    });
+
+    if (!showFinance) return;
+
+    // 2. Customer invoices overdue (> 30 days)
+    this.http.get<any>('/api/v1/report-hub/run/customer-outstanding', { params: baseParams }).subscribe({
+      next: r => {
+        const rows: any[] = r?.data?.rows || [];
+        const overdue = rows.filter(x => (Number(x.d31_60) || 0) + (Number(x.d61_90) || 0) + (Number(x.d90) || 0) > 0.01);
+        const overdueSum = overdue.reduce((s, x) => s + (Number(x.d31_60) || 0) + (Number(x.d61_90) || 0) + (Number(x.d90) || 0), 0);
+        if (overdue.length) {
+          items.push({
+            id: 'cust-overdue',
+            level: 'warning',
+            icon: 'payments',
+            title: `${overdue.length} customer${overdue.length === 1 ? '' : 's'} overdue (30+ days)`,
+            detail: `${formatInr(overdueSum)} waiting for collection`,
+            route: '/payment-logs',
+            actionLabel: 'Collect'
+          });
+        }
+        finish();
+      },
+      error: finish
+    });
+
+    // 3. Supplier bills overdue
+    this.http.get<any>('/api/v1/report-hub/run/supplier-outstanding', { params: baseParams }).subscribe({
+      next: r => {
+        const rows: any[] = r?.data?.rows || [];
+        const overdue = rows.filter(x => (Number(x.d1_30) || 0) + (Number(x.d31_60) || 0) + (Number(x.d61_90) || 0) + (Number(x.d90) || 0) > 0.01);
+        const overdueSum = overdue.reduce((s, x) => s + (Number(x.d1_30) || 0) + (Number(x.d31_60) || 0) + (Number(x.d61_90) || 0) + (Number(x.d90) || 0), 0);
+        if (overdue.length) {
+          items.push({
+            id: 'supp-overdue',
+            level: 'danger',
+            icon: 'receipt_long',
+            title: `${overdue.length} supplier bill${overdue.length === 1 ? '' : 's'} overdue`,
+            detail: `${formatInr(overdueSum)} due to suppliers`,
+            route: '/payables',
+            actionLabel: 'Pay'
+          });
+        }
+        finish();
+      },
+      error: finish
+    });
   }
 
   openMaintenanceVehicle(item: MaintenanceDueDashboardItem) {

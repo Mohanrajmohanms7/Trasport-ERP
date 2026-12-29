@@ -22,6 +22,7 @@ import { FfNotificationService } from '../../shared-ui/infrastructure/services/f
 
 import { PickerService, activeOrSelected, tripLabel } from '../../services/picker.service';
 import { QuickCreateComponent, QuickCreateHost, QuickCreateService } from '../../shared/quick-create/quick-create';
+import { openWhatsApp, formatInr } from '../../shared/whatsapp';
 import { LookupAddComponent, LookupAddHost, LookupAddService } from '../../shared/lookup-add/lookup-add';
 @Component({
   selector: 'app-payment-details-console',
@@ -1169,6 +1170,24 @@ export class PaymentDetailsConsoleComponent implements OnInit {
       },
       error: e => { this.rbBusy.set(false); this.notify.error(e?.error?.errors?.[0] || e?.error?.message || 'Could not create the invoice'); }
     });
+  }
+
+  shareReceiptWhatsApp(rct: any): void {
+    const cust = rct?.customer;
+    const phone = cust?.phone || this.customers().find((c: any) => c.id === cust?.id)?.phone;
+    const lines = [
+      `Payment Receipt: ${rct?.receiptNumber || '-'}`,
+      `Date: ${rct?.receiptDate || '-'}`,
+      cust?.name ? `Customer: ${cust.name}` : '',
+      `Amount Received: ${formatInr(rct?.amountReceived)}`,
+      rct?.paymentMethod ? `Mode: ${rct.paymentMethod}` : '',
+      rct?.referenceNumber ? `Ref: ${rct.referenceNumber}` : '',
+      `Thank you for your payment!`
+    ].filter(Boolean);
+    const hadPhone = openWhatsApp(phone, lines.join('\n'));
+    if (!hadPhone) {
+      this.notify.info('No phone number saved for this customer — pick the contact in WhatsApp.');
+    }
   }
 
   /** Approve the new draft (normal permission rules) so this receipt can be allocated to it. */

@@ -107,6 +107,9 @@
                         <button (click)="printInvoice(inv)" class="h-8 px-2 border-l border-[var(--ff-border-divider)] text-[var(--ff-text-secondary)] hover:bg-[var(--ff-surface-hover)] hover:text-[var(--ff-color-primary-600)] transition" title="Print Invoice">
                           <span class="material-icons text-sm">print</span>
                         </button>
+                        <button type="button" (click)="shareInvoiceWhatsApp(inv)" class="h-8 px-2 border-l border-[var(--ff-border-divider)] text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition" title="Share on WhatsApp" aria-label="Share invoice on WhatsApp">
+                          <span class="material-icons text-sm">chat</span>
+                        </button>
                       </div>
                       @if (inv.status === 'DRAFT') {
                         <button ffCan="invoices:approve" (click)="approveInvoice(inv)" class="inline-flex items-center h-8 px-2.5 rounded-[8px] bg-[var(--ff-color-success-500)] text-white text-[11px] font-semibold" title="Approve & Post Ledger">

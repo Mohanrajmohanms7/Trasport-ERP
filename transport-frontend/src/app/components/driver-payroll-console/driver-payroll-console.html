@@ -138,6 +138,10 @@
                   }
                 }
                 <ff-button label="Salary Slip" icon="picture_as_pdf" variant="ghost" (ffClick)="downloadSlip(p)" />
+                <button type="button" (click)="sharePayrollWhatsApp(p)"
+                        class="h-9 px-3 rounded-[8px] border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">
+                  <span class="material-icons text-sm">chat</span> WhatsApp
+                </button>
               </div>
             </div>
 

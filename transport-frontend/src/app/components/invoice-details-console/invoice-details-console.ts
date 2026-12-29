@@ -25,6 +25,7 @@ import { uomLabel, orderLineText } from '../../shared/uom-label';
 
 import { PickerService, activeOrSelected, tripLabel } from '../../services/picker.service';
 import { QuickCreateComponent, QuickCreateHost, QuickCreateService } from '../../shared/quick-create/quick-create';
+import { openWhatsApp, formatInr } from '../../shared/whatsapp';
 import { LookupAddComponent, LookupAddHost, LookupAddService } from '../../shared/lookup-add/lookup-add';
 @Component({
   selector: 'app-invoice-details-console',
@@ -743,6 +744,26 @@ export class InvoiceDetailsConsoleComponent implements OnInit {
       </body>
       </html>
     `;
+  }
+
+  shareInvoiceWhatsApp(inv: any): void {
+    const cust = inv?.customer;
+    const phone = cust?.phone || this.customers().find((c: any) => c.id === cust?.id)?.phone;
+    const total = Number(inv?.netAmount || 0);
+    const paid = Number(inv?.paidAmount || 0);
+    const due = Math.max(0, total - paid);
+    const lines = [
+      `Invoice: ${inv?.invoiceNumber || '-'}`,
+      `Date: ${inv?.invoiceDate || '-'}`,
+      cust?.name ? `Customer: ${cust.name}` : '',
+      `Total: ${formatInr(total)}`,
+      due > 0.01 ? `Balance Due: ${formatInr(due)}` : 'Status: Paid',
+      `Please arrange payment at your convenience. Thank you!`
+    ].filter(Boolean);
+    const hadPhone = openWhatsApp(phone, lines.join('\n'));
+    if (!hadPhone) {
+      this.notify.info('No phone number saved for this customer — pick the contact in WhatsApp.');
+    }
   }
 
   /** New invoice: choosing a customer fills the lines from their completed, not-yet-invoiced trips (server-built). */
