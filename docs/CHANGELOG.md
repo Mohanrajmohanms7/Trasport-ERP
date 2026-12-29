@@ -9,6 +9,8 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-29
+- **Feature: Custom PDF button on Quick Trip completion card** (frontend only, no migration)
+  - Reuses the existing `<app-invoice-custom-export>` line-by-line modal on **Quick Trip**'s completion card when `invoiceId` is present (`EN` / `தமிழ்` labels), letting users download an adjusted Custom PDF immediately without leaving Quick Trip (saved invoice remains untouched).
 - **Feature: 5 transport UX improvements — WhatsApp share, Dashboard Today's Work, Reminder Alerts, Tamil Mode & slip photo uploads** (frontend only, no migration)
   - **WhatsApp Send helper** (`shared/whatsapp.ts`, `wa.me` with auto `91` prefix for 10-digit Indian numbers): added 1-tap WhatsApp buttons on **Quick Trip** completion card, **Invoices**, **Customer Receipts** (approved rows), and **Driver Payroll** (salary slip summary). Falls back to contact picker if no phone is saved.
   - **Simple Home ("Today's Work" 3-box bar)** at the top of `/dashboard`: **Running Trips** (`+ Quick Trip` / `View Trips`), **Ready to Bill** (live count from `/api/v1/trips/ready-for-billing`), and **Pending Payments** (outstanding amount & `Collect Payment`), adapting cleanly for Driver view.

@@ -9,6 +9,7 @@ import { PermissionStore } from '../../shared/permissions/permission-store.servi
 import { FormValidationDirective } from '../../shared/form-validation.directive';
 import { QuickCreateComponent, QuickCreateHost, QuickCreateService, QuickKind } from '../../shared/quick-create/quick-create';
 import { openWhatsApp, formatInr } from '../../shared/whatsapp';
+import { InvoiceCustomExportComponent } from '../invoice-details-console/invoice-custom-export';
 
 type QtLang = 'en' | 'ta';
 
@@ -20,6 +21,7 @@ const QT_TEXT: Record<QtLang, Record<string, string>> = {
     doneTitle: 'Quick Trip Completed',
     doneSub: 'All records below were created inside one transaction.',
     downloadPdf: 'Download Invoice PDF',
+    customPdf: 'Custom PDF',
     shareWhatsApp: 'Share on WhatsApp',
     newTrip: 'New Quick Trip',
     viewTrips: 'View Trips',
@@ -78,6 +80,7 @@ const QT_TEXT: Record<QtLang, Record<string, string>> = {
     doneTitle: 'விரைவு டிரிப் முடிந்தது',
     doneSub: 'கீழே உள்ள அனைத்து பதிவுகளும் ஒரே நேரத்தில் உருவாக்கப்பட்டன.',
     downloadPdf: 'பில் PDF பதிவிறக்கம்',
+    customPdf: 'கஸ்டம் PDF',
     shareWhatsApp: 'WhatsApp-ல் அனுப்பு',
     newTrip: 'புதிய விரைவு டிரிப்',
     viewTrips: 'டிரிப்களை பார்',
@@ -143,7 +146,7 @@ interface LastTripSnapshot {
 @Component({
   selector: 'app-quick-trip',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, FormValidationDirective, QuickCreateComponent],
+  imports: [CommonModule, FormsModule, RouterModule, FormValidationDirective, QuickCreateComponent, InvoiceCustomExportComponent],
   templateUrl: './quick-trip.html'
 })
 export class QuickTripComponent implements OnInit {
@@ -166,6 +169,7 @@ export class QuickTripComponent implements OnInit {
   saving = signal(false);
   regularDriverId = signal<number | null>(null);
   result = signal<any>(null);
+  customPdfInvoiceId = signal<number | null>(null);
   private lastSnapshot = signal<LastTripSnapshot | null>(null);
 
   // Optional slip photo uploads
@@ -526,6 +530,7 @@ export class QuickTripComponent implements OnInit {
   }
 
   reset(): void {
+    this.customPdfInvoiceId.set(null);
     this.result.set(null);
     this.lastSnapshot.set(null);
     this.slipStatuses.set([]);
