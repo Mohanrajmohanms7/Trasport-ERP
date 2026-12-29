@@ -8,6 +8,11 @@ module documents listed in [`README.md`](README.md).
 |---|---|
 | Latest migration on `main` | V92 (role module permissions) |
 
+## 2026-12-29
+- **Fix: Quick Trip mobile layout & driver loading** (frontend only)
+  - Switched `/quick-trip` from `.console-page` (non-scrolling flex box) to `.ops-page` (scrollable on phones and desktops), made all inputs/selects `w-full min-w-0` with 44px tap height, and stacked action buttons full-width on phones.
+  - Fetched master lists without strict `status=ACTIVE` query param (matching Dispatch Loads so records with null code/name or custom active statuses aren't dropped), ensured an assigned vehicle driver is always added to the dropdown, added empty-driver link to Driver Master, and surfaced real API errors instead of swallowing them.
+
 ## 2026-12-28
 - **Fix: `/renewal` page scrolling & blank plans guard** (BE + FE)
   - Enabled scrolling on `/renewal` (`styles.css` `html/body/app-root:has(app-renewal)` + `h-full overflow-y-auto` wrapper) — previously `html, body, app-root { overflow: hidden }` clipped the plans grid below the hero.
