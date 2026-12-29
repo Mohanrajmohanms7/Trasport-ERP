@@ -67,27 +67,33 @@ export class QuickTripComponent implements OnInit {
     const extract = (r: any) => (r?.data?.content || r?.data || []) as any[];
     let pending = 5;
     const done = () => { if (--pending <= 0) this.loading.set(false); };
-    const active = (list: any[]) => list.filter(x => !x?.isDeleted && (x?.status || 'ACTIVE') === 'ACTIVE');
+    const usable = (list: any[]) =>
+      list.filter(x => !x?.isDeleted && (x?.status || 'ACTIVE').toUpperCase() !== 'INACTIVE');
+    const fail = (label: string) => (e: any) => {
+      this.notify.error(e?.error?.errors?.[0] || e?.error?.message || `Could not load ${label}.`);
+      done();
+    };
 
-    this.http.get<any>('/api/v1/customers', { params: { status: 'ACTIVE', size: 500, sort: 'name,asc' } }).subscribe({
-      next: r => { this.customers.set(active(extract(r))); done(); },
-      error: () => done()
+    // Match Dispatch Loads: fetch without strict status param so records with null code/name or custom active statuses aren't dropped.
+    this.http.get<any>('/api/v1/customers', { params: { size: 500, sort: 'name,asc' } }).subscribe({
+      next: r => { this.customers.set(usable(extract(r))); done(); },
+      error: fail('customers')
     });
-    this.http.get<any>('/api/v1/materials', { params: { status: 'ACTIVE', size: 500, sort: 'name,asc' } }).subscribe({
-      next: r => { this.materials.set(active(extract(r))); done(); },
-      error: () => done()
+    this.http.get<any>('/api/v1/materials', { params: { size: 500, sort: 'name,asc' } }).subscribe({
+      next: r => { this.materials.set(usable(extract(r))); done(); },
+      error: fail('materials')
     });
-    this.http.get<any>('/api/v1/vehicles', { params: { status: 'ACTIVE', size: 500, sort: 'code,asc' } }).subscribe({
-      next: r => { this.vehicles.set(active(extract(r))); done(); },
-      error: () => done()
+    this.http.get<any>('/api/v1/vehicles', { params: { size: 500, sort: 'code,asc' } }).subscribe({
+      next: r => { this.vehicles.set(usable(extract(r))); done(); },
+      error: fail('lorries')
     });
-    this.http.get<any>('/api/v1/drivers', { params: { status: 'ACTIVE', size: 500, sort: 'name,asc' } }).subscribe({
-      next: r => { this.drivers.set(active(extract(r))); done(); },
-      error: () => done()
+    this.http.get<any>('/api/v1/drivers', { params: { size: 500, sort: 'name,asc' } }).subscribe({
+      next: r => { this.drivers.set(usable(extract(r))); done(); },
+      error: fail('drivers')
     });
-    this.http.get<any>('/api/v1/quarries', { params: { status: 'ACTIVE', size: 500, sort: 'name,asc' } }).subscribe({
-      next: r => { this.quarries.set(active(extract(r))); done(); },
-      error: () => done()
+    this.http.get<any>('/api/v1/quarries', { params: { size: 500, sort: 'name,asc' } }).subscribe({
+      next: r => { this.quarries.set(usable(extract(r))); done(); },
+      error: fail('quarries')
     });
   }
 
@@ -105,12 +111,18 @@ export class QuickTripComponent implements OnInit {
     if (!id) return;
     this.http.get<any>(`/api/v1/vehicles/${id}/driver`).subscribe({
       next: r => {
-        const active = (r?.data || []).find((x: any) => !x.removalDate && !x.isDeleted && x.driver?.id);
+        const list = (Array.isArray(r?.data) ? r.data : (r?.data?.content || [])) as any[];
+        const active = list.find((x: any) => !x.removalDate && !x.isDeleted && x.driver?.id);
         if (active?.driver?.id) {
           this.regularDriverId.set(active.driver.id);
           this.driverId = active.driver.id;
+          // Ensure the assigned driver appears in the dropdown even if outside the initial page/filter.
+          if (!this.drivers().some(d => d.id === active.driver.id)) {
+            this.drivers.set([active.driver, ...this.drivers()]);
+          }
         }
-      }
+      },
+      error: () => {}
     });
   }
 

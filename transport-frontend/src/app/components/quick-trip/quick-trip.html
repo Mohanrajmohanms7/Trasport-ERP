@@ -1,250 +1,258 @@
-<div class="console-page max-w-4xl mx-auto flex flex-col gap-4 pb-8">
-  <header class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ff-border-default)] pb-3">
-    <div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ff-text-primary)] flex items-center gap-2">
-        <span class="material-icons text-blue-600 text-3xl">bolt</span>
-        Quick Trip
-      </h1>
-      <p class="text-xs sm:text-sm text-[var(--ff-text-muted)] mt-1">
-        Fill once — automatically creates Booking, Trip, optional Fuel, Bata, Invoice &amp; Receipt.
-      </p>
-    </div>
-  </header>
-
-  @if (loading()) {
-    <div class="rounded-2xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-10 text-center text-sm text-[var(--ff-text-muted)]">
-      Loading customers, lorries, drivers and materials…
-    </div>
-  } @else if (result(); as r) {
-    <!-- Completion Summary -->
-    <div class="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-[var(--ff-surface-card)] p-5 sm:p-6 space-y-4">
-      <div class="flex items-center gap-3">
-        <span class="material-icons text-emerald-600 text-3xl">check_circle</span>
-        <div>
-          <h2 class="text-lg font-extrabold text-[var(--ff-text-primary)]">Quick Trip Completed</h2>
-          <p class="text-xs text-[var(--ff-text-muted)]">All records below were created inside one transaction.</p>
-        </div>
+<div class="ops-page">
+  <div class="w-full max-w-4xl mx-auto flex flex-col gap-4 pb-8 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ff-border-default)] pb-3">
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-[var(--ff-text-primary)] flex items-center gap-2">
+          <span class="material-icons text-blue-600 text-2xl sm:text-3xl shrink-0">bolt</span>
+          <span>Quick Trip</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--ff-text-muted)] mt-1">
+          Fill once — automatically creates Booking, Trip, optional Fuel, Bata, Invoice &amp; Receipt.
+        </p>
       </div>
+    </header>
 
-      <ul class="space-y-1.5 text-sm text-[var(--ff-text-primary)] bg-[var(--ff-surface-hover)] rounded-xl p-4">
-        @for (step of r.stepsCompleted; track step) {
-          <li class="flex items-center gap-2">
-            <span class="material-icons text-emerald-600 text-base">done</span>
-            <span>{{ step }}</span>
-          </li>
-        }
-      </ul>
-
-      <div class="flex flex-wrap gap-2">
-        @if (r.invoiceId) {
-          <button type="button" (click)="downloadInvoicePdf(r.invoiceId, r.invoiceNumber)"
-                  class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5">
-            <span class="material-icons text-sm">download</span> Download Invoice PDF
-          </button>
-        }
-        <button type="button" (click)="reset()"
-                class="px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[var(--ff-text-primary)] text-xs font-bold flex items-center gap-1.5 hover:bg-[var(--ff-surface-hover)]">
-          <span class="material-icons text-sm">add</span> New Quick Trip
-        </button>
-        <a routerLink="/trips-planning"
-           class="px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] text-[var(--ff-text-muted)] text-xs font-semibold hover:text-[var(--ff-text-primary)]">
-          View Trips
-        </a>
+    @if (loading()) {
+      <div class="rounded-2xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-8 sm:p-10 text-center flex flex-col items-center gap-3">
+        <span class="w-7 h-7 border-2 border-slate-200 dark:border-slate-700 border-t-blue-600 rounded-full animate-spin"></span>
+        <span class="text-sm text-[var(--ff-text-muted)]">Loading customers, lorries, drivers and materials…</span>
       </div>
-    </div>
-  } @else {
-    <form (ngSubmit)="submit('COMPLETE')" class="rounded-2xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-sm p-4 sm:p-6 space-y-5">
-      <!-- Section 1: Core Trip Details -->
-      <section>
-        <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)] mb-3">1. Trip Details</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Customer *</span>
-            <select [(ngModel)]="customerId" name="customerId" required
-                    class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-              <option [ngValue]="null">Choose customer…</option>
-              @for (c of customers(); track c.id) {
-                <option [ngValue]="c.id">{{ c.name }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Material *</span>
-            <select [ngModel]="materialId" (ngModelChange)="onMaterialChange($event)" name="materialId" required
-                    class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-              <option [ngValue]="null">Choose material…</option>
-              @for (m of materials(); track m.id) {
-                <option [ngValue]="m.id">{{ m.name }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Quantity *</span>
-            <input type="number" step="0.01" min="0.01" [(ngModel)]="quantity" name="quantity" required
-                   placeholder="e.g. 2"
-                   class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Trip Date *</span>
-            <input type="date" [(ngModel)]="tripDate" name="tripDate" required
-                   class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Lorry *</span>
-            <select [ngModel]="vehicleId" (ngModelChange)="onVehicleChange($event)" name="vehicleId" required
-                    class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-              <option [ngValue]="null">Choose lorry…</option>
-              @for (v of vehicles(); track v.id) {
-                <option [ngValue]="v.id">{{ v.code || v.name }}{{ v.wheelCount ? ' (' + v.wheelCount + 'W)' : '' }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span class="flex items-center gap-2">
-              Driver
-              @if (isRegularDriver()) {
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">Regular driver</span>
-              }
-            </span>
-            <select [(ngModel)]="driverId" name="driverId"
-                    class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-              <option [ngValue]="null">Choose driver…</option>
-              @for (d of drivers(); track d.id) {
-                <option [ngValue]="d.id">{{ d.name }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Material Rate (₹ / Unit)</span>
-            <input type="number" step="0.01" min="0" [(ngModel)]="rate" name="rate" placeholder="0"
-                   class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-          </label>
-
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Transport (₹)</span>
-              <input type="number" step="0.01" min="0" [(ngModel)]="transportAmount" name="transportAmount" placeholder="0"
-                     class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-            </label>
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Basis</span>
-              <select [(ngModel)]="transportBasis" name="transportBasis"
-                      class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-2 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option value="PER_TRIP">Per Load</option>
-                <option value="PER_UNIT">Per Unit</option>
-              </select>
-            </label>
-          </div>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>GST %</span>
-            <input type="number" step="0.01" min="0" max="28" [(ngModel)]="gstPercentage" name="gstPercentage" placeholder="5"
-                   class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-            <span>Quarry (Optional)</span>
-            <select [(ngModel)]="quarryId" name="quarryId"
-                    class="h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-              <option [ngValue]="null">None</option>
-              @for (q of quarries(); track q.id) {
-                <option [ngValue]="q.id">{{ q.name }}</option>
-              }
-            </select>
-          </label>
-        </div>
-      </section>
-
-      <!-- Section 2: Optional -->
-      <section class="rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-hover)] p-4 space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)]">2. Optional — Fill Only If Needed</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          @if (showFuel()) {
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Diesel (Litres)</span>
-              <input type="number" step="0.01" min="0" [(ngModel)]="dieselLitres" name="dieselLitres" placeholder="0"
-                     class="h-10 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-            </label>
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Diesel Amount (₹)</span>
-              <input type="number" step="0.01" min="0" [(ngModel)]="dieselAmount" name="dieselAmount" placeholder="0"
-                     class="h-10 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-            </label>
-          }
-          @if (showBata()) {
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Driver Bata (₹)</span>
-              <input type="number" step="0.01" min="0" [(ngModel)]="bataAmount" name="bataAmount" placeholder="0"
-                     class="h-10 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-            </label>
-          }
-          @if (showPayment()) {
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Payment Received (₹)</span>
-              <input type="number" step="0.01" min="0" [(ngModel)]="paymentAmount" name="paymentAmount" placeholder="0"
-                     class="h-10 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-            </label>
-          }
-        </div>
-        @if (showBata()) {
-          <label class="inline-flex items-center gap-2 text-xs text-[var(--ff-text-primary)] cursor-pointer">
-            <input type="checkbox" [(ngModel)]="bataPaidByCustomer" name="bataPaidByCustomer" class="w-4 h-4 accent-blue-600" />
-            Bata paid directly by customer (shown under invoice total; excluded from tax &amp; owner expense)
-          </label>
-        }
-        @if (showPayment() && (paymentAmount || 0) > 0) {
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Payment Mode</span>
-              <select [(ngModel)]="paymentMethod" name="paymentMethod"
-                      class="h-10 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option value="UPI">UPI</option>
-                <option value="CASH">Cash</option>
-                <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="CHEQUE">Cheque</option>
-              </select>
-            </label>
-            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)]">
-              <span>Reference No. (Optional)</span>
-              <input type="text" [(ngModel)]="paymentReference" name="paymentReference" placeholder="UTR / cheque no."
-                     class="h-10 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
-            </label>
-          </div>
-        }
-      </section>
-
-      <!-- Action Footer -->
-      <div class="pt-4 border-t border-[var(--ff-border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="text-xs text-[var(--ff-text-muted)]">Estimated Invoice Total (incl. {{ gstPercentage || 0 }}% GST)</div>
-          <div class="text-xl font-extrabold tabular-nums text-[var(--ff-text-primary)]">
-            ₹{{ estimatedTotal() | number:'1.2-2' }}
+    } @else if (result(); as r) {
+      <!-- Completion Summary -->
+      <div class="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-[var(--ff-surface-card)] p-4 sm:p-6 space-y-4">
+        <div class="flex items-start gap-3">
+          <span class="material-icons text-emerald-600 text-3xl shrink-0">check_circle</span>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-[var(--ff-text-primary)]">Quick Trip Completed</h2>
+            <p class="text-xs text-[var(--ff-text-muted)]">All records below were created inside one transaction.</p>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" (click)="submit('SAVE')" [disabled]="saving()"
-                  class="px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[var(--ff-text-primary)] text-xs font-bold hover:bg-[var(--ff-surface-hover)] disabled:opacity-50">
-            Save Trip
-          </button>
-          <button type="submit" [disabled]="saving()"
-                  class="px-4 py-2.5 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-400 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/30 disabled:opacity-50">
-            Save &amp; Complete
-          </button>
-          @if (showBilling()) {
-            <button type="button" (click)="submit('BILL')" [disabled]="saving()"
-                    class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow disabled:opacity-50 flex items-center gap-1.5">
-              <span class="material-icons text-sm">picture_as_pdf</span>
-              {{ saving() ? 'Saving…' : 'Save, Bill & Download PDF' }}
+
+        <ul class="space-y-1.5 text-xs sm:text-sm text-[var(--ff-text-primary)] bg-[var(--ff-surface-hover)] rounded-xl p-3 sm:p-4">
+          @for (step of r.stepsCompleted; track step) {
+            <li class="flex items-start gap-2">
+              <span class="material-icons text-emerald-600 text-base shrink-0 mt-0.5">done</span>
+              <span class="break-words">{{ step }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+          @if (r.invoiceId) {
+            <button type="button" (click)="downloadInvoicePdf(r.invoiceId, r.invoiceNumber)"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+              <span class="material-icons text-sm">download</span> Download Invoice PDF
             </button>
           }
+          <button type="button" (click)="reset()"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[var(--ff-text-primary)] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[var(--ff-surface-hover)]">
+            <span class="material-icons text-sm">add</span> New Quick Trip
+          </button>
+          <a routerLink="/trips-planning"
+             class="w-full sm:w-auto text-center px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] text-[var(--ff-text-muted)] text-xs font-semibold hover:text-[var(--ff-text-primary)]">
+            View Trips
+          </a>
         </div>
       </div>
-    </form>
-  }
+    } @else {
+      <form (ngSubmit)="submit('COMPLETE')" class="rounded-2xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-sm p-4 sm:p-6 space-y-5 min-w-0">
+        <!-- Section 1: Core Trip Details -->
+        <section class="min-w-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)] mb-3">1. Trip Details</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Customer *</span>
+              <select [(ngModel)]="customerId" name="customerId" required
+                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                <option [ngValue]="null">Choose customer…</option>
+                @for (c of customers(); track c.id) {
+                  <option [ngValue]="c.id">{{ c.name }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Material *</span>
+              <select [ngModel]="materialId" (ngModelChange)="onMaterialChange($event)" name="materialId" required
+                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                <option [ngValue]="null">Choose material…</option>
+                @for (m of materials(); track m.id) {
+                  <option [ngValue]="m.id">{{ m.name }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Quantity *</span>
+              <input type="number" step="0.01" min="0.01" [(ngModel)]="quantity" name="quantity" required
+                     placeholder="e.g. 2"
+                     class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Trip Date *</span>
+              <input type="date" [(ngModel)]="tripDate" name="tripDate" required
+                     class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Lorry *</span>
+              <select [ngModel]="vehicleId" (ngModelChange)="onVehicleChange($event)" name="vehicleId" required
+                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                <option [ngValue]="null">Choose lorry…</option>
+                @for (v of vehicles(); track v.id) {
+                  <option [ngValue]="v.id">{{ v.code || v.name }}{{ v.wheelCount ? ' (' + v.wheelCount + 'W)' : '' }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span class="flex items-center gap-2 flex-wrap">
+                <span>Driver</span>
+                @if (isRegularDriver()) {
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">Regular driver</span>
+                }
+              </span>
+              <select [(ngModel)]="driverId" name="driverId"
+                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                <option [ngValue]="null">Choose driver…</option>
+                @for (d of drivers(); track d.id) {
+                  <option [ngValue]="d.id">{{ d.name }}{{ d.id === regularDriverId() ? ' (Regular)' : '' }}</option>
+                }
+              </select>
+              @if (!drivers().length) {
+                <span class="text-[11px] font-normal text-amber-700 dark:text-amber-400">
+                  No active drivers found — add one in <a routerLink="/drivers" class="underline font-semibold">Driver Master</a>.
+                </span>
+              }
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Material Rate (₹ / Unit)</span>
+              <input type="number" step="0.01" min="0" [(ngModel)]="rate" name="rate" placeholder="0"
+                     class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Transport (₹)</span>
+                <input type="number" step="0.01" min="0" [(ngModel)]="transportAmount" name="transportAmount" placeholder="0"
+                       class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Basis</span>
+                <select [(ngModel)]="transportBasis" name="transportBasis"
+                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-2 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option value="PER_TRIP">Per Load</option>
+                  <option value="PER_UNIT">Per Unit</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>GST %</span>
+              <input type="number" step="0.01" min="0" max="28" [(ngModel)]="gstPercentage" name="gstPercentage" placeholder="5"
+                     class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+              <span>Quarry (Optional)</span>
+              <select [(ngModel)]="quarryId" name="quarryId"
+                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                <option [ngValue]="null">None</option>
+                @for (q of quarries(); track q.id) {
+                  <option [ngValue]="q.id">{{ q.name }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 2: Optional -->
+        <section class="rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-hover)] p-3.5 sm:p-4 space-y-3 min-w-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)]">2. Optional — Fill Only If Needed</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            @if (showFuel()) {
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Diesel (Litres)</span>
+                <input type="number" step="0.01" min="0" [(ngModel)]="dieselLitres" name="dieselLitres" placeholder="0"
+                       class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Diesel Amount (₹)</span>
+                <input type="number" step="0.01" min="0" [(ngModel)]="dieselAmount" name="dieselAmount" placeholder="0"
+                       class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+              </label>
+            }
+            @if (showBata()) {
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Driver Bata (₹)</span>
+                <input type="number" step="0.01" min="0" [(ngModel)]="bataAmount" name="bataAmount" placeholder="0"
+                       class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+              </label>
+            }
+            @if (showPayment()) {
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Payment Received (₹)</span>
+                <input type="number" step="0.01" min="0" [(ngModel)]="paymentAmount" name="paymentAmount" placeholder="0"
+                       class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+              </label>
+            }
+          </div>
+          @if (showBata()) {
+            <label class="flex items-start gap-2 text-xs text-[var(--ff-text-primary)] cursor-pointer">
+              <input type="checkbox" [(ngModel)]="bataPaidByCustomer" name="bataPaidByCustomer" class="w-4 h-4 mt-0.5 shrink-0 accent-blue-600" />
+              <span>Bata paid directly by customer (shown under invoice total; excluded from tax &amp; owner expense)</span>
+            </label>
+          }
+          @if (showPayment() && (paymentAmount || 0) > 0) {
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Payment Mode</span>
+                <select [(ngModel)]="paymentMethod" name="paymentMethod"
+                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option value="UPI">UPI</option>
+                  <option value="CASH">Cash</option>
+                  <option value="BANK_TRANSFER">Bank Transfer</option>
+                  <option value="CHEQUE">Cheque</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
+                <span>Reference No. (Optional)</span>
+                <input type="text" [(ngModel)]="paymentReference" name="paymentReference" placeholder="UTR / cheque no."
+                       class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
+              </label>
+            </div>
+          }
+        </section>
+
+        <!-- Action Footer -->
+        <div class="pt-4 border-t border-[var(--ff-border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-[var(--ff-text-muted)]">Estimated Invoice Total (incl. {{ gstPercentage || 0 }}% GST)</div>
+            <div class="text-xl sm:text-2xl font-extrabold tabular-nums text-[var(--ff-text-primary)]">
+              ₹{{ estimatedTotal() | number:'1.2-2' }}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
+            <button type="button" (click)="submit('SAVE')" [disabled]="saving()"
+                    class="w-full sm:w-auto h-11 px-4 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[var(--ff-text-primary)] text-xs font-bold hover:bg-[var(--ff-surface-hover)] disabled:opacity-50">
+              Save Trip
+            </button>
+            <button type="submit" [disabled]="saving()"
+                    class="w-full sm:w-auto h-11 px-4 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-400 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/30 disabled:opacity-50">
+              Save &amp; Complete
+            </button>
+            @if (showBilling()) {
+              <button type="button" (click)="submit('BILL')" [disabled]="saving()"
+                      class="w-full sm:w-auto h-11 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow disabled:opacity-50 flex items-center justify-center gap-1.5">
+                <span class="material-icons text-sm">picture_as_pdf</span>
+                <span>{{ saving() ? 'Saving…' : 'Save, Bill & Download PDF' }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </form>
+    }
+  </div>
 </div>
