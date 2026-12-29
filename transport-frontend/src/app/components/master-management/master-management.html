@@ -1,7 +1,7 @@
 <div class="console-page h-full min-h-0 flex flex-col gap-3 font-sans text-[var(--ff-text-primary)] overflow-hidden">
   <!-- Header Title -->
   <header class="flex flex-col gap-1 border-b border-[var(--ff-border-divider)] pb-4">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
         <h1 class="text-3xl font-extrabold tracking-tight text-[var(--ff-text-primary)] flex items-center gap-2">
           <span class="material-icons text-[var(--ff-color-primary-600)] text-3xl">{{ lookupOnly ? 'list_alt' : 'dashboard_customize' }}</span>
@@ -33,16 +33,16 @@
       </button>
     </div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-stretch sm:items-end gap-2 sm:gap-3 w-full md:w-auto">
       <!-- Lookup Selector (Only visible for generic lookups) -->
       @if (activeTab() === 'lookup') {
-        <div class="w-48">
+        <div class="w-full sm:w-48">
           <ff-dropdown [formControl]="lookupTypeControl" label="Lookup Type" [options]="lookupTypeOptions" [clearable]="false" />
         </div>
       }
 
       <!-- Search Input -->
-      <div class="w-64">
+      <div class="w-full sm:w-64">
         <ff-searchbox [placeholder]="searchPlaceholder()" (ffSearch)="onSearch($event)" />
       </div>
     </div>

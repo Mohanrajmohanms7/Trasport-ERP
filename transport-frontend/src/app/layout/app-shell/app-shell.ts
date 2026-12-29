@@ -776,6 +776,7 @@ export class AppShellComponent implements OnDestroy {
   logout() {
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       width: '380px',
+      maxWidth: 'calc(100vw - 32px)',
       data: {
         title: 'Sign Out Confirm',
         message: 'Are you sure you want to end your current session and sign out of TransaFlow?',

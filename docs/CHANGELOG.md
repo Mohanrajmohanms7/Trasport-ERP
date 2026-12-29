@@ -9,6 +9,12 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-29
+- **Fix: app-wide mobile responsiveness sweep (Invoices + 11 screens + 2 dialogs)** (frontend only)
+  - **Invoices:** scrollable tab bar, wrapping header/totals/footer buttons, attachments moved inside scrollable modal body.
+  - **Cut-off modals fixed:** `user-role-management` (User & Role), `accounts-details-console` (Account & Journal), `company-administration` (Branch & Financial Year), `driver-payroll-console` (Pay Salary & Advance), `payables-console` (Payment detail + `grid-cols-1 sm:grid-cols-3` KPIs), `trip-details-console` (Complete trip modal + dedicated horizontal table wrapper), `platform-admin` (Password Reset `max-w-sm` + scroll).
+  - **Horizontal overflow fixed:** `master-management` (header + toolbar wrap), `payment-details-console` (Customer Ledger toolbar), `report-details-console` (Financial Reports sub-nav).
+  - **Tab bars made horizontally scrollable:** Invoices, Accounts, Users & Roles, Expenses, Fuel.
+  - **Dialogs bounded to phone viewport:** `app-shell.ts` and `ff-dialog.service.ts` (`maxWidth: 'calc(100vw - 32px)'`).
 - **Feature: Quick Trip `+` Quick Create buttons on all 5 dropdowns** (frontend only)
   - Reuses `app-quick-create` / `QuickCreateService` on **Customer**, **Material**, **Lorry**, **Driver**, and **Quarry** dropdowns (44×44px tap targets, permission & feature-flag aware); newly added records are inserted and auto-selected immediately (auto-filling material rate / regular driver when applicable).
 - **Fix: Quick Trip mobile layout & driver loading** (frontend only)
