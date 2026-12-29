@@ -9,6 +9,8 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-29
+- **Feature: Quick Trip `+` Quick Create buttons on all 5 dropdowns** (frontend only)
+  - Reuses `app-quick-create` / `QuickCreateService` on **Customer**, **Material**, **Lorry**, **Driver**, and **Quarry** dropdowns (44×44px tap targets, permission & feature-flag aware); newly added records are inserted and auto-selected immediately (auto-filling material rate / regular driver when applicable).
 - **Fix: Quick Trip mobile layout & driver loading** (frontend only)
   - Switched `/quick-trip` from `.console-page` (non-scrolling flex box) to `.ops-page` (scrollable on phones and desktops), made all inputs/selects `w-full min-w-0` with 44px tap height, and stacked action buttons full-width on phones.
   - Fetched master lists without strict `status=ACTIVE` query param (matching Dispatch Loads so records with null code/name or custom active statuses aren't dropped), ensured an assigned vehicle driver is always added to the dropdown, added empty-driver link to Driver Master, and surfaced real API errors instead of swallowing them.
