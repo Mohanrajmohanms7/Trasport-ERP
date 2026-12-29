@@ -28,6 +28,7 @@ export class FfDialogService {
     };
     const ref = this.dialog.open(FfConfirmDialogComponent, {
       width: '440px',
+      maxWidth: 'calc(100vw - 32px)',
       panelClass: 'ff-dialog-panel',
       data
     });

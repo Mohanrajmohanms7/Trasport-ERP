@@ -16,7 +16,7 @@
   <main class="flex-1 min-h-0 bg-[var(--ff-surface-card)] border border-[var(--ff-border-default)] rounded-[10px] shadow-sm flex flex-col overflow-hidden">
     
     <!-- Tab Controls selector -->
-    <div class="flex border-b border-[var(--ff-border-divider)] px-6 pt-3 select-none">
+    <div class="flex border-b border-[var(--ff-border-divider)] px-3 sm:px-6 pt-3 select-none overflow-x-auto whitespace-nowrap">
       <button (click)="activeTab.set('all'); loadExpenses()" [class.border-b-2]="activeTab() === 'all'" [class.border-blue-600]="activeTab() === 'all'" [class.text-slate-900]="activeTab() === 'all'" [class.dark:text-white]="activeTab() === 'all'" class="pb-3 px-4 font-bold text-xs uppercase tracking-wider text-[var(--ff-text-muted)] transition hover:text-[var(--ff-text-primary)]">
         Vouchers Ledger
       </button>

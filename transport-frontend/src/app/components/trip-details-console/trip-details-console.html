@@ -312,28 +312,30 @@
 
 @if (completing(); as c) {
   <div class="fixed inset-0 z-[90] flex items-center justify-center p-2 bg-slate-950/70" role="dialog" aria-label="Complete trip">
-    <div class="w-full max-w-lg rounded-xl bg-[var(--ff-surface-card)] border border-[var(--ff-border-default)] p-5 flex flex-col gap-3">
+    <div class="w-full max-w-lg max-h-full overflow-y-auto rounded-xl bg-[var(--ff-surface-card)] border border-[var(--ff-border-default)] p-4 sm:p-5 flex flex-col gap-3">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="text-base font-bold">Complete {{ c.trip.tripNumber }}</h2>
           <p class="text-xs text-[var(--ff-text-secondary)]">{{ c.trip.vehicle?.code || c.trip.vehicle?.name }} · enter what was loaded and delivered (weighbridge / site measure).</p>
         </div>
-        <button type="button" class="w-9 h-9 rounded-lg hover:bg-[var(--ff-surface-hover)]" (click)="completing.set(null)" aria-label="Close"><span class="material-icons">close</span></button>
+        <button type="button" class="w-9 h-9 rounded-lg hover:bg-[var(--ff-surface-hover)] shrink-0" (click)="completing.set(null)" aria-label="Close"><span class="material-icons">close</span></button>
       </div>
-      <table class="w-full text-xs" data-testid="complete-delivery">
-        <thead class="text-[var(--ff-text-secondary)]"><tr><th class="p-1 text-left">Material</th><th class="p-1 text-right">Planned</th><th class="p-1 text-right">Loaded</th><th class="p-1 text-right">Delivered</th></tr></thead>
-        <tbody>
-          @for (l of c.lines; track $index; let i = $index) {
-            <tr class="border-t border-[var(--ff-border-default)]">
-              <td class="p-1 font-semibold">{{ l.materialName }}</td>
-              <td class="p-1 text-right">{{ l.planned | number:'1.0-3' }}</td>
-              <td class="p-1 text-right"><input type="number" min="0" step="0.001" class="w-24 h-9 rounded border px-1.5 text-right bg-[var(--ff-surface-card)]" [attr.aria-label]="'Loaded ' + l.materialName" [ngModel]="l.loaded" (ngModelChange)="setCompleteLine(i, 'loaded', $event)" /></td>
-              <td class="p-1 text-right"><input type="number" min="0" step="0.001" class="w-24 h-9 rounded border px-1.5 text-right bg-[var(--ff-surface-card)]" [attr.aria-label]="'Delivered ' + l.materialName" [ngModel]="l.delivered" (ngModelChange)="setCompleteLine(i, 'delivered', $event)" /></td>
-            </tr>
-            @if (completeLineError(l); as e) { <tr><td colspan="4" class="px-1 pb-1 text-[11px] text-rose-600" role="alert">{{ e }}</td></tr> }
-          }
-        </tbody>
-      </table>
+      <div class="overflow-x-auto -mx-1 px-1">
+        <table class="w-full text-xs" data-testid="complete-delivery">
+          <thead class="text-[var(--ff-text-secondary)]"><tr><th class="p-1 text-left">Material</th><th class="p-1 text-right">Planned</th><th class="p-1 text-right">Loaded</th><th class="p-1 text-right">Delivered</th></tr></thead>
+          <tbody>
+            @for (l of c.lines; track $index; let i = $index) {
+              <tr class="border-t border-[var(--ff-border-default)]">
+                <td class="p-1 font-semibold">{{ l.materialName }}</td>
+                <td class="p-1 text-right">{{ l.planned | number:'1.0-3' }}</td>
+                <td class="p-1 text-right"><input type="number" min="0" step="0.001" class="w-24 h-9 rounded border px-1.5 text-right bg-[var(--ff-surface-card)]" [attr.aria-label]="'Loaded ' + l.materialName" [ngModel]="l.loaded" (ngModelChange)="setCompleteLine(i, 'loaded', $event)" /></td>
+                <td class="p-1 text-right"><input type="number" min="0" step="0.001" class="w-24 h-9 rounded border px-1.5 text-right bg-[var(--ff-surface-card)]" [attr.aria-label]="'Delivered ' + l.materialName" [ngModel]="l.delivered" (ngModelChange)="setCompleteLine(i, 'delivered', $event)" /></td>
+              </tr>
+              @if (completeLineError(l); as e) { <tr><td colspan="4" class="px-1 pb-1 text-[11px] text-rose-600" role="alert">{{ e }}</td></tr> }
+            }
+          </tbody>
+        </table>
+      </div>
       <label class="flex flex-col gap-1 text-[11px] font-semibold text-[var(--ff-text-muted)]">Driver bata paid by customer ₹ (optional)
         <input type="number" min="0" step="0.01" class="h-10 w-40 rounded border px-2 text-right bg-[var(--ff-surface-card)] text-sm text-[var(--ff-text-primary)]" [ngModel]="c.bata" (ngModelChange)="setCompleteBata($event)" data-testid="complete-bata" />
         <span class="font-normal text-[10px]">Paid by the customer straight to the driver; shown on the invoice only.</span></label>

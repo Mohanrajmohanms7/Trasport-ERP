@@ -15,7 +15,7 @@
   <main class="flex-1 min-h-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-xl flex flex-col overflow-hidden">
     
     <!-- Tab Controls selector -->
-    <div class="flex border-b border-slate-200 dark:border-slate-800 px-6 pt-3 select-none">
+    <div class="flex border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 pt-3 select-none overflow-x-auto whitespace-nowrap">
       <button (click)="activeTab.set('users')" [class.border-b-2]="activeTab() === 'users'" [class.border-blue-600]="activeTab() === 'users'" [class.text-slate-900]="activeTab() === 'users'" [class.dark:text-white]="activeTab() === 'users'" class="pb-3 px-4 font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 transition hover:text-slate-900 dark:hover:text-white">
         System Users
       </button>
@@ -235,8 +235,8 @@
 
   <!-- Centered Create/Edit User Popup -->
   @if (showUserEditor()) {
-    <div class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-[2px]">
-      <div class="w-full max-w-3xl max-h-[90vh] overflow-visible rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl flex flex-col"
+    <div class="fixed inset-0 z-[90] flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-[2px]">
+      <div class="w-full max-w-3xl max-h-full sm:max-h-[90vh] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl flex flex-col"
            (click)="$event.stopPropagation()">
 
         <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
@@ -250,8 +250,8 @@
           </button>
         </div>
 
-        <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="flex flex-col">
-          <div class="px-5 py-5 flex flex-col gap-4">
+        <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 sm:py-5 flex flex-col gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <ff-textbox formControlName="code" label="Employee Code" placeholder="Enter Employee Code" prefixIcon="tag" [required]="true" />
               <ff-textbox formControlName="username" label="Username" placeholder="Enter Username" prefixIcon="person" [required]="true" />
@@ -298,8 +298,8 @@
 
   <!-- Centered Create/Edit Role Popup -->
   @if (showRoleEditor()) {
-    <div class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-[2px]">
-      <div class="w-full max-w-2xl max-h-[90vh] overflow-visible rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl flex flex-col"
+    <div class="fixed inset-0 z-[90] flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-[2px]">
+      <div class="w-full max-w-2xl max-h-full sm:max-h-[90vh] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl flex flex-col"
            (click)="$event.stopPropagation()">
 
         <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
@@ -313,8 +313,8 @@
           </button>
         </div>
 
-        <form [formGroup]="roleForm" (ngSubmit)="saveRole()" class="flex flex-col">
-          <div class="px-5 py-5 flex flex-col gap-4">
+        <form [formGroup]="roleForm" (ngSubmit)="saveRole()" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 sm:py-5 flex flex-col gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <ff-textbox formControlName="code" label="Role Code/Name" placeholder="Enter Role Code" prefixIcon="tag" [required]="true" />
               <ff-textbox formControlName="name" label="Full Description" placeholder="Enter Role Description" prefixIcon="label" [required]="true" />

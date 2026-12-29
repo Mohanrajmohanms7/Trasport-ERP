@@ -12,7 +12,7 @@
   </header>
 
   @if (tab() === 'bills') {
-    <div class="grid grid-cols-3 gap-2 shrink-0">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
       <div class="rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-3"><div class="text-xs text-[var(--ff-text-muted)]">Total due (listed)</div><div class="text-xl font-bold tabular-nums">₹{{ totals().due | number:'1.2-2' }}</div></div>
       <div class="rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-3"><div class="text-xs text-[var(--ff-text-muted)]">Overdue</div><div class="text-xl font-bold tabular-nums text-rose-600">₹{{ totals().overdue | number:'1.2-2' }}</div></div>
       <div class="rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-3"><div class="text-xs text-[var(--ff-text-muted)]">Draft bills</div><div class="text-xl font-bold tabular-nums">{{ totals().drafts }}</div></div>
@@ -171,7 +171,7 @@
 
   @if (paymentDetail(); as pd) {
     <div class="fixed inset-0 z-[90] flex items-center justify-center p-2 bg-slate-950/70">
-      <div (click)="$event.stopPropagation()" class="w-full max-w-lg rounded-xl bg-[var(--ff-surface-card)] border p-5 flex flex-col gap-3">
+      <div (click)="$event.stopPropagation()" class="w-full max-w-lg max-h-full overflow-y-auto rounded-xl bg-[var(--ff-surface-card)] border p-4 sm:p-5 flex flex-col gap-3">
         <h2 class="text-lg font-bold">{{ pd.payment.paymentNumber }} · ₹{{ pd.payment.amount | number:'1.2-2' }}</h2>
         @for (a of pd.rows; track $index) {
           <div class="flex justify-between text-sm border-b py-1"><span>{{ a.bill?.billNumber || ('Bill #' + a.billId) }}</span><span class="tabular-nums">₹{{ a.amount | number:'1.2-2' }}</span></div>

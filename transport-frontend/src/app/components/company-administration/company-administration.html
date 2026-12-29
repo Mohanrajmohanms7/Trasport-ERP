@@ -230,7 +230,7 @@
   <!-- Centered Branch Popup -->
   @if (showBranchEditor()) {
     <div class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/50 dark:bg-black/60 backdrop-blur-[2px]">
-      <div class="w-full max-w-3xl max-h-[90vh] overflow-visible rounded-[10px] border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-2xl flex flex-col"
+      <div class="w-full max-w-3xl max-h-full sm:max-h-[90vh] overflow-hidden rounded-[10px] border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-2xl flex flex-col"
            (click)="$event.stopPropagation()">
 
         <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--ff-border-divider)] shrink-0">
@@ -244,8 +244,8 @@
           </button>
         </div>
 
-        <form [formGroup]="branchForm" (ngSubmit)="saveBranch()" class="flex flex-col max-h-[calc(90vh-4rem)]">
-          <div class="px-5 py-5 flex flex-col gap-4 overflow-y-auto">
+        <form [formGroup]="branchForm" (ngSubmit)="saveBranch()" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex-1 min-h-0 px-4 sm:px-5 py-4 sm:py-5 flex flex-col gap-4 overflow-y-auto">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <ff-textbox formControlName="code" label="Branch Code" placeholder="E.g., BR-101" prefixIcon="tag" [required]="true" />
               <ff-textbox formControlName="name" label="Branch Name" placeholder="Branch Name" prefixIcon="corporate_fare" [required]="true" />
@@ -286,7 +286,7 @@
   <!-- Centered Financial Year Popup -->
   @if (showYearEditor()) {
     <div class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/50 dark:bg-black/60 backdrop-blur-[2px]">
-      <div class="w-full max-w-2xl max-h-[90vh] overflow-visible rounded-[10px] border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-2xl flex flex-col"
+      <div class="w-full max-w-2xl max-h-full sm:max-h-[90vh] overflow-hidden rounded-[10px] border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-2xl flex flex-col"
            (click)="$event.stopPropagation()">
 
         <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--ff-border-divider)] shrink-0">
@@ -300,8 +300,8 @@
           </button>
         </div>
 
-        <form [formGroup]="yearForm" (ngSubmit)="saveYear()" class="flex flex-col">
-          <div class="px-5 py-5 flex flex-col gap-4">
+        <form [formGroup]="yearForm" (ngSubmit)="saveYear()" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 sm:py-5 flex flex-col gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <ff-textbox formControlName="code" label="Year Code" placeholder="E.g., FY2026" prefixIcon="tag" [required]="true" />
               <ff-textbox formControlName="name" label="Title Name" placeholder="E.g., Fiscal Year 2025-26" prefixIcon="label" [required]="true" />
