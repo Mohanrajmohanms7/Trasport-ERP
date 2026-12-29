@@ -58,6 +58,136 @@
       </div>
     }
 
+    <!-- Simple Home: Today's Work 3-box quick bar -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0" aria-label="Today's Work">
+      <div class="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-[var(--ff-surface-card)] p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Running Trips</div>
+            <div class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[var(--ff-text-primary)] mt-0.5">{{ runningTripsCount() }}</div>
+            <div class="text-xs text-[var(--ff-text-muted)]">Lorries on the road now</div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <span class="material-icons text-xl">local_shipping</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          @if (!isDriverView() && features.has('quick-trip')) {
+            <button type="button" (click)="goTo('/quick-trip')"
+                    class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1 transition">
+              <span class="material-icons text-sm">bolt</span> Quick Trip
+            </button>
+          }
+          <button type="button" (click)="goTo(isDriverView() ? '/driver-app' : '/trips-planning')"
+                  class="h-9 px-3 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] hover:bg-[var(--ff-surface-hover)] text-[var(--ff-text-primary)] text-xs font-semibold transition">
+            {{ isDriverView() ? 'My Trips' : 'View Trips' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-blue-200 dark:border-blue-800/70 bg-[var(--ff-surface-card)] p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              {{ isDriverView() ? 'Upcoming Trips' : 'Ready to Bill' }}
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[var(--ff-text-primary)] mt-0.5">
+              {{ isDriverView() ? (metrics()?.upcomingTrips ?? 0) : (readyToBillCount() ?? '—') }}
+            </div>
+            <div class="text-xs text-[var(--ff-text-muted)]">
+              {{ isDriverView() ? 'Scheduled loads waiting' : 'Completed trips not invoiced' }}
+            </div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <span class="material-icons text-xl">receipt_long</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="goTo(isDriverView() ? '/driver-app' : '/billing-invoices')"
+                  class="h-9 px-3 rounded-lg bg-[var(--ff-surface-hover)] hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-[var(--ff-border-default)] text-[var(--ff-text-primary)] text-xs font-bold inline-flex items-center gap-1 transition">
+            <span class="material-icons text-sm">arrow_forward</span> {{ isDriverView() ? 'Open My Trips' : 'Open Invoices' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-rose-200 dark:border-rose-800/70 bg-[var(--ff-surface-card)] p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              {{ isDriverView() ? 'Completed Trips' : 'Pending Payments' }}
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[var(--ff-text-primary)] mt-0.5 break-all">
+              @if (isDriverView()) {
+                {{ metrics()?.completedTrips ?? 0 }}
+              } @else if (hasPendingPaymentsValue()) {
+                ₹{{ pendingPaymentsAmount() | number }}
+              } @else {
+                —
+              }
+            </div>
+            <div class="text-xs text-[var(--ff-text-muted)]">
+              {{ isDriverView() ? 'Total loads delivered' : 'Balance to collect from customers' }}
+            </div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <span class="material-icons text-xl">{{ isDriverView() ? 'task_alt' : 'account_balance_wallet' }}</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="goTo(isDriverView() ? '/driver-payroll' : '/payment-logs')"
+                  class="h-9 px-3 rounded-lg bg-[var(--ff-surface-hover)] hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-[var(--ff-border-default)] text-[var(--ff-text-primary)] text-xs font-bold inline-flex items-center gap-1 transition">
+            <span class="material-icons text-sm">arrow_forward</span> {{ isDriverView() ? 'My Salary' : 'Collect Payment' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Morning Reminder Alerts Card -->
+    @if (!isDriverView() && (reminders().length || remindersLoading())) {
+      <section class="dash-panel" aria-label="Reminders and due alerts">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="dash-panel-title flex items-center gap-1.5">
+            <span class="material-icons text-base text-amber-500">notifications_active</span>
+            Reminders &amp; Due Alerts
+          </h3>
+          <button type="button" (click)="goTo('/reports')" class="text-xs font-semibold text-[var(--ff-color-primary-600)] hover:underline">
+            View Reports
+          </button>
+        </div>
+        @if (remindersLoading() && !reminders().length) {
+          <p class="text-xs text-[var(--ff-text-muted)]">Checking upcoming expiries and overdue bills…</p>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            @for (rem of reminders(); track rem.id) {
+              <div class="flex items-center gap-3 p-3 rounded-xl border min-w-0"
+                   [class.border-rose-200]="rem.level === 'danger'"
+                   [class.dark:border-rose-800]="rem.level === 'danger'"
+                   [class.bg-rose-50]="rem.level === 'danger'"
+                   [class.dark:bg-rose-950]="rem.level === 'danger'"
+                   [class.border-amber-200]="rem.level === 'warning'"
+                   [class.dark:border-amber-800]="rem.level === 'warning'"
+                   [class.bg-amber-50]="rem.level === 'warning'"
+                   [class.dark:bg-amber-950]="rem.level === 'warning'">
+                <span class="material-icons text-xl shrink-0"
+                      [class.text-rose-600]="rem.level === 'danger'"
+                      [class.dark:text-rose-400]="rem.level === 'danger'"
+                      [class.text-amber-600]="rem.level === 'warning'"
+                      [class.dark:text-amber-400]="rem.level === 'warning'">{{ rem.icon }}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-[var(--ff-text-primary)] truncate">{{ rem.title }}</div>
+                  <div class="text-[11px] text-[var(--ff-text-secondary)] truncate">{{ rem.detail }}</div>
+                </div>
+                <button type="button" (click)="goTo(rem.route)"
+                        class="shrink-0 h-8 px-2.5 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[11px] font-bold text-[var(--ff-text-primary)] hover:bg-[var(--ff-surface-hover)] transition">
+                  {{ rem.actionLabel }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
     <!-- KPI Grid -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       

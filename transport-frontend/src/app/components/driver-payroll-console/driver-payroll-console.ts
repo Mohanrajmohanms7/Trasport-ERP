@@ -22,6 +22,7 @@ type Tab = 'payrolls' | 'advances' | 'slabs';
  * Driver Daily Slab Payroll.
  * Every trip count, daily amount, gross and net shown here comes from the backend.
  */
+import { openWhatsApp, formatInr } from '../../shared/whatsapp';
 import { PickerService, activeOrSelected, tripLabel } from '../../services/picker.service';
 @Component({
   selector: 'app-driver-payroll-console',
@@ -472,6 +473,25 @@ export class DriverPayrollConsoleComponent implements OnInit {
     const map: Record<string, [string, string]> = { '1-10': [d(1), d(10)], '11-20': [d(11), d(20)], '21-end': [d(21), d(last)], 'month': ['', ''] };
     const [f, t] = map[kind] || ['', ''];
     this.generateForm.patchValue({ periodFrom: f, periodTo: t });
+  }
+
+  sharePayrollWhatsApp(p: SlabPayroll): void {
+    const phone = p?.driver?.phoneNumber || this.drivers().find((d: any) => d.id === p?.driver?.id)?.phoneNumber;
+    const lines = [
+      `Salary Slip: ${p.payrollNumber}`,
+      `Driver: ${p.driver?.name || '-'}`,
+      `Period: ${this.periodText(p)}`,
+      `Trips: ${p.totalTrips} (${p.tripDays} days)`,
+      `Gross: ${formatInr(p.grossAmount)}`,
+      p.deductionAmount > 0 ? `Deductions: -${formatInr(p.deductionAmount)}` : '',
+      p.advanceAdjustment > 0 ? `Advance Recovery: -${formatInr(p.advanceAdjustment)}` : '',
+      `Net Payable: ${formatInr(p.netSalaryPayable)}`,
+      `Status: ${p.status}`
+    ].filter(Boolean);
+    const hadPhone = openWhatsApp(phone, lines.join('\n'));
+    if (!hadPhone) {
+      this.notify.info('No phone number saved for this driver — pick the contact in WhatsApp.');
+    }
   }
 
   /** "Oct 2026" for a whole month, "01–10 Oct 2026" for a part period. */

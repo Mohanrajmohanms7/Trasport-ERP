@@ -9,6 +9,12 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-29
+- **Feature: 5 transport UX improvements — WhatsApp share, Dashboard Today's Work, Reminder Alerts, Tamil Mode & slip photo uploads** (frontend only, no migration)
+  - **WhatsApp Send helper** (`shared/whatsapp.ts`, `wa.me` with auto `91` prefix for 10-digit Indian numbers): added 1-tap WhatsApp buttons on **Quick Trip** completion card, **Invoices**, **Customer Receipts** (approved rows), and **Driver Payroll** (salary slip summary). Falls back to contact picker if no phone is saved.
+  - **Simple Home ("Today's Work" 3-box bar)** at the top of `/dashboard`: **Running Trips** (`+ Quick Trip` / `View Trips`), **Ready to Bill** (live count from `/api/v1/trips/ready-for-billing`), and **Pending Payments** (outstanding amount & `Collect Payment`), adapting cleanly for Driver view.
+  - **Morning Reminder Alerts** on `/dashboard`: reuses existing Report Hub APIs (`compliance-expiry`, `customer-outstanding`, `supplier-outstanding`) to flag expired/expiring Insurance, FC, Permit, Driver Licences, overdue customer invoices (30+ days), and overdue supplier bills with direct action links.
+  - **Tamil Mode (`EN | தமிழ்`) on Quick Trip**: persisted in `localStorage` (`qt-lang`), translates header, sections, labels, dropdown options, slip upload prompts, action buttons, and completion summary.
+  - **Slip Photo Uploads in Quick Trip**: optional **Weighbridge Slip** (attached to `BOOKING`) and **Diesel Bill** (attached to `FUEL_ENTRY` or fallback `BOOKING`) pickers (`accept="image/*,.pdf"`, 5 MB image / 10 MB PDF guard) reusing `POST /api/v1/attachments`, with soft warning on upload error so the saved trip is never blocked.
 - **Fix: app-wide mobile responsiveness sweep (Invoices + 11 screens + 2 dialogs)** (frontend only)
   - **Invoices:** scrollable tab bar, wrapping header/totals/footer buttons, attachments moved inside scrollable modal body.
   - **Cut-off modals fixed:** `user-role-management` (User & Role), `accounts-details-console` (Account & Journal), `company-administration` (Branch & Financial Year), `driver-payroll-console` (Pay Salary & Advance), `payables-console` (Payment detail + `grid-cols-1 sm:grid-cols-3` KPIs), `trip-details-console` (Complete trip modal + dedicated horizontal table wrapper), `platform-admin` (Password Reset `max-w-sm` + scroll).

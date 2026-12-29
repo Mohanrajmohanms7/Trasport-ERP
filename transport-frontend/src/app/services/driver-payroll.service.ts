@@ -39,7 +39,7 @@ export interface PayrollDeduction {
 export interface SlabPayroll {
   id: number;
   payrollNumber: string;
-  driver: { id: number; name: string; code?: string };
+  driver: { id: number; name: string; code?: string; phoneNumber?: string };
   payYear: number;
   payMonth: number;
   /** Pay period inside the month (V89). */

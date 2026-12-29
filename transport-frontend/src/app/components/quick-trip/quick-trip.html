@@ -1,21 +1,38 @@
 <div class="ops-page">
   <div class="w-full max-w-4xl mx-auto flex flex-col gap-4 pb-8 min-w-0">
-    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ff-border-default)] pb-3">
-      <div class="min-w-0">
+    <header class="flex flex-wrap items-start sm:items-center justify-between gap-3 border-b border-[var(--ff-border-default)] pb-3">
+      <div class="min-w-0 flex-1">
         <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-[var(--ff-text-primary)] flex items-center gap-2">
           <span class="material-icons text-blue-600 text-2xl sm:text-3xl shrink-0">bolt</span>
-          <span>Quick Trip</span>
+          <span>{{ t('title') }}</span>
         </h1>
         <p class="text-xs sm:text-sm text-[var(--ff-text-muted)] mt-1">
-          Fill once — automatically creates Booking, Trip, optional Fuel, Bata, Invoice &amp; Receipt.
+          {{ t('subtitle') }}
         </p>
+      </div>
+      <!-- Language Switch: EN / தமிழ் -->
+      <div class="inline-flex items-center rounded-full border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-0.5 shrink-0" role="group" aria-label="Language switch">
+        <button type="button" (click)="setLang('en')"
+                class="h-9 px-3 rounded-full text-xs font-bold transition"
+                [class.bg-blue-600]="lang() === 'en'"
+                [class.text-white]="lang() === 'en'"
+                [class.text-[var(--ff-text-muted)]]="lang() !== 'en'">
+          EN
+        </button>
+        <button type="button" (click)="setLang('ta')"
+                class="h-9 px-3 rounded-full text-xs font-bold transition"
+                [class.bg-blue-600]="lang() === 'ta'"
+                [class.text-white]="lang() === 'ta'"
+                [class.text-[var(--ff-text-muted)]]="lang() !== 'ta'">
+          தமிழ்
+        </button>
       </div>
     </header>
 
     @if (loading()) {
       <div class="rounded-2xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-8 sm:p-10 text-center flex flex-col items-center gap-3">
         <span class="w-7 h-7 border-2 border-slate-200 dark:border-slate-700 border-t-blue-600 rounded-full animate-spin"></span>
-        <span class="text-sm text-[var(--ff-text-muted)]">Loading customers, lorries, drivers and materials…</span>
+        <span class="text-sm text-[var(--ff-text-muted)]">{{ t('loading') }}</span>
       </div>
     } @else if (result(); as r) {
       <!-- Completion Summary -->
@@ -23,8 +40,8 @@
         <div class="flex items-start gap-3">
           <span class="material-icons text-emerald-600 text-3xl shrink-0">check_circle</span>
           <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-extrabold text-[var(--ff-text-primary)]">Quick Trip Completed</h2>
-            <p class="text-xs text-[var(--ff-text-muted)]">All records below were created inside one transaction.</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-[var(--ff-text-primary)]">{{ t('doneTitle') }}</h2>
+            <p class="text-xs text-[var(--ff-text-muted)]">{{ t('doneSub') }}</p>
           </div>
         </div>
 
@@ -37,20 +54,44 @@
           }
         </ul>
 
+        @if (uploadingSlips()) {
+          <div class="flex items-center gap-2 text-xs text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/30 rounded-xl px-3 py-2">
+            <span class="w-4 h-4 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin shrink-0"></span>
+            <span>{{ t('uploadingSlips') }}</span>
+          </div>
+        } @else if (slipStatuses().length) {
+          <div class="rounded-xl border border-[var(--ff-border-default)] p-3 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--ff-text-muted)]">{{ t('savedSlips') }}</div>
+            @for (s of slipStatuses(); track s.label) {
+              <div class="flex items-center gap-2 text-xs"
+                   [class.text-emerald-700]="s.ok" [class.dark:text-emerald-400]="s.ok"
+                   [class.text-amber-700]="!s.ok" [class.dark:text-amber-400]="!s.ok">
+                <span class="material-icons text-sm shrink-0">{{ s.ok ? 'attach_file' : 'warning' }}</span>
+                <span class="font-semibold">{{ s.label }}:</span>
+                <span>{{ s.detail }}</span>
+              </div>
+            }
+          </div>
+        }
+
         <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+          <button type="button" (click)="shareTripWhatsApp(r)"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <span class="material-icons text-sm">chat</span> {{ t('shareWhatsApp') }}
+          </button>
           @if (r.invoiceId) {
             <button type="button" (click)="downloadInvoicePdf(r.invoiceId, r.invoiceNumber)"
                     class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-              <span class="material-icons text-sm">download</span> Download Invoice PDF
+              <span class="material-icons text-sm">download</span> {{ t('downloadPdf') }}
             </button>
           }
           <button type="button" (click)="reset()"
                   class="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[var(--ff-text-primary)] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[var(--ff-surface-hover)]">
-            <span class="material-icons text-sm">add</span> New Quick Trip
+            <span class="material-icons text-sm">add</span> {{ t('newTrip') }}
           </button>
           <a routerLink="/trips-planning"
              class="w-full sm:w-auto text-center px-4 py-2.5 rounded-lg border border-[var(--ff-border-default)] text-[var(--ff-text-muted)] text-xs font-semibold hover:text-[var(--ff-text-primary)]">
-            View Trips
+            {{ t('viewTrips') }}
           </a>
         </div>
       </div>
@@ -58,14 +99,14 @@
       <form (ngSubmit)="submit('COMPLETE')" class="rounded-2xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] shadow-sm p-4 sm:p-6 space-y-5 min-w-0">
         <!-- Section 1: Core Trip Details -->
         <section class="min-w-0">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)] mb-3">1. Trip Details</h2>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)] mb-3">{{ t('sec1') }}</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Customer *</span>
+              <span>{{ t('customer') }}</span>
               <div class="flex items-center gap-1.5 min-w-0">
                 <select [(ngModel)]="customerId" name="customerId" required
                         class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option [ngValue]="null">Choose customer…</option>
+                  <option [ngValue]="null">{{ t('chooseCustomer') }}</option>
                   @for (c of customers(); track c.id) {
                     <option [ngValue]="c.id">{{ c.name }}</option>
                   }
@@ -80,11 +121,11 @@
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Material *</span>
+              <span>{{ t('material') }}</span>
               <div class="flex items-center gap-1.5 min-w-0">
                 <select [ngModel]="materialId" (ngModelChange)="onMaterialChange($event)" name="materialId" required
                         class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option [ngValue]="null">Choose material…</option>
+                  <option [ngValue]="null">{{ t('chooseMaterial') }}</option>
                   @for (m of materials(); track m.id) {
                     <option [ngValue]="m.id">{{ m.name }}</option>
                   }
@@ -99,24 +140,24 @@
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Quantity *</span>
+              <span>{{ t('quantity') }}</span>
               <input type="number" step="0.01" min="0.01" [(ngModel)]="quantity" name="quantity" required
                      placeholder="e.g. 2"
                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Trip Date *</span>
+              <span>{{ t('tripDate') }}</span>
               <input type="date" [(ngModel)]="tripDate" name="tripDate" required
                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Lorry *</span>
+              <span>{{ t('lorry') }}</span>
               <div class="flex items-center gap-1.5 min-w-0">
                 <select [ngModel]="vehicleId" (ngModelChange)="onVehicleChange($event)" name="vehicleId" required
                         class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option [ngValue]="null">Choose lorry…</option>
+                  <option [ngValue]="null">{{ t('chooseLorry') }}</option>
                   @for (v of vehicles(); track v.id) {
                     <option [ngValue]="v.id">{{ v.code || v.name }}{{ v.wheelCount ? ' (' + v.wheelCount + 'W)' : '' }}</option>
                   }
@@ -132,17 +173,17 @@
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
               <span class="flex items-center gap-2 flex-wrap">
-                <span>Driver</span>
+                <span>{{ t('driver') }}</span>
                 @if (isRegularDriver()) {
-                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">Regular driver</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">{{ t('regularDriver') }}</span>
                 }
               </span>
               <div class="flex items-center gap-1.5 min-w-0">
                 <select [(ngModel)]="driverId" name="driverId"
                         class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option [ngValue]="null">Choose driver…</option>
+                  <option [ngValue]="null">{{ t('chooseDriver') }}</option>
                   @for (d of drivers(); track d.id) {
-                    <option [ngValue]="d.id">{{ d.name }}{{ d.id === regularDriverId() ? ' (Regular)' : '' }}</option>
+                    <option [ngValue]="d.id">{{ d.name }}{{ d.id === regularDriverId() ? ' (' + t('regularDriver') + ')' : '' }}</option>
                   }
                 </select>
                 @if (qcService.canCreate('driver')) {
@@ -154,45 +195,45 @@
               </div>
               @if (!drivers().length) {
                 <span class="text-[11px] font-normal text-amber-700 dark:text-amber-400">
-                  No active drivers found — tap <strong>+</strong> or add one in <a routerLink="/drivers" class="underline font-semibold">Driver Master</a>.
+                  {{ t('noDrivers') }} <a routerLink="/drivers" class="underline font-semibold">{{ t('driverMaster') }}</a>.
                 </span>
               }
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Material Rate (₹ / Unit)</span>
+              <span>{{ t('materialRate') }}</span>
               <input type="number" step="0.01" min="0" [(ngModel)]="rate" name="rate" placeholder="0"
                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
             </label>
 
             <div class="grid grid-cols-2 gap-2 min-w-0">
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Transport (₹)</span>
+                <span>{{ t('transport') }}</span>
                 <input type="number" step="0.01" min="0" [(ngModel)]="transportAmount" name="transportAmount" placeholder="0"
                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
               </label>
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Basis</span>
+                <span>{{ t('basis') }}</span>
                 <select [(ngModel)]="transportBasis" name="transportBasis"
                         class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-2 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option value="PER_TRIP">Per Load</option>
-                  <option value="PER_UNIT">Per Unit</option>
+                  <option value="PER_TRIP">{{ t('perLoad') }}</option>
+                  <option value="PER_UNIT">{{ t('perUnit') }}</option>
                 </select>
               </label>
             </div>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>GST %</span>
+              <span>{{ t('gst') }}</span>
               <input type="number" step="0.01" min="0" max="28" [(ngModel)]="gstPercentage" name="gstPercentage" placeholder="5"
                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-              <span>Quarry (Optional)</span>
+              <span>{{ t('quarry') }}</span>
               <div class="flex items-center gap-1.5 min-w-0">
                 <select [(ngModel)]="quarryId" name="quarryId"
                         class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option [ngValue]="null">None</option>
+                  <option [ngValue]="null">{{ t('none') }}</option>
                   @for (q of quarries(); track q.id) {
                     <option [ngValue]="q.id">{{ q.name }}</option>
                   }
@@ -210,30 +251,30 @@
 
         <!-- Section 2: Optional -->
         <section class="rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-hover)] p-3.5 sm:p-4 space-y-3 min-w-0">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)]">2. Optional — Fill Only If Needed</h2>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ff-text-muted)]">{{ t('sec2') }}</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             @if (showFuel()) {
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Diesel (Litres)</span>
+                <span>{{ t('dieselLitres') }}</span>
                 <input type="number" step="0.01" min="0" [(ngModel)]="dieselLitres" name="dieselLitres" placeholder="0"
                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
               </label>
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Diesel Amount (₹)</span>
+                <span>{{ t('dieselAmount') }}</span>
                 <input type="number" step="0.01" min="0" [(ngModel)]="dieselAmount" name="dieselAmount" placeholder="0"
                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
               </label>
             }
             @if (showBata()) {
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Driver Bata (₹)</span>
+                <span>{{ t('driverBata') }}</span>
                 <input type="number" step="0.01" min="0" [(ngModel)]="bataAmount" name="bataAmount" placeholder="0"
                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
               </label>
             }
             @if (showPayment()) {
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Payment Received (₹)</span>
+                <span>{{ t('paymentReceived') }}</span>
                 <input type="number" step="0.01" min="0" [(ngModel)]="paymentAmount" name="paymentAmount" placeholder="0"
                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
               </label>
@@ -242,34 +283,87 @@
           @if (showBata()) {
             <label class="flex items-start gap-2 text-xs text-[var(--ff-text-primary)] cursor-pointer">
               <input type="checkbox" [(ngModel)]="bataPaidByCustomer" name="bataPaidByCustomer" class="w-4 h-4 mt-0.5 shrink-0 accent-blue-600" />
-              <span>Bata paid directly by customer (shown under invoice total; excluded from tax &amp; owner expense)</span>
+              <span>{{ t('bataByCustomer') }}</span>
             </label>
           }
           @if (showPayment() && (paymentAmount || 0) > 0) {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Payment Mode</span>
+                <span>{{ t('paymentMode') }}</span>
                 <select [(ngModel)]="paymentMethod" name="paymentMethod"
                         class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                  <option value="UPI">UPI</option>
-                  <option value="CASH">Cash</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="CHEQUE">Cheque</option>
+                  <option value="UPI">{{ t('upi') }}</option>
+                  <option value="CASH">{{ t('cash') }}</option>
+                  <option value="BANK_TRANSFER">{{ t('bankTransfer') }}</option>
+                  <option value="CHEQUE">{{ t('cheque') }}</option>
                 </select>
               </label>
               <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
-                <span>Reference No. (Optional)</span>
-                <input type="text" [(ngModel)]="paymentReference" name="paymentReference" placeholder="UTR / cheque no."
+                <span>{{ t('referenceNo') }}</span>
+                <input type="text" [(ngModel)]="paymentReference" name="paymentReference" [placeholder]="t('refPlaceholder')"
                        class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]" />
               </label>
             </div>
           }
+
+          <!-- Slip Photo Uploads -->
+          <div class="pt-2 border-t border-[var(--ff-border-default)] space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--ff-text-muted)] flex items-center gap-1.5">
+              <span class="material-icons text-sm">photo_camera</span>
+              {{ t('slipsHeading') }}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Weighbridge Slip -->
+              <div class="rounded-lg border border-dashed border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-3 flex items-center gap-2.5 min-w-0">
+                <span class="material-icons text-blue-600 text-xl shrink-0">scale</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold text-[var(--ff-text-primary)]">{{ t('weighbridgeSlip') }}</div>
+                  @if (weighbridgeFile(); as f) {
+                    <div class="text-[11px] text-emerald-700 dark:text-emerald-400 truncate">{{ f.name }} · {{ formatSize(f.size) }}</div>
+                  } @else {
+                    <label class="text-[11px] text-blue-600 hover:underline cursor-pointer inline-block">
+                      {{ t('chooseFile') }}
+                      <input type="file" class="hidden" accept="image/*,.pdf" (change)="onPickSlip('weighbridge', $event)" />
+                    </label>
+                  }
+                </div>
+                @if (weighbridgeFile()) {
+                  <button type="button" (click)="clearSlip('weighbridge')" [attr.aria-label]="t('removeFile')"
+                          class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ff-text-muted)] hover:text-rose-600 shrink-0">
+                    <span class="material-icons text-base">close</span>
+                  </button>
+                }
+              </div>
+
+              <!-- Diesel Bill -->
+              <div class="rounded-lg border border-dashed border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] p-3 flex items-center gap-2.5 min-w-0">
+                <span class="material-icons text-amber-600 text-xl shrink-0">local_gas_station</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold text-[var(--ff-text-primary)]">{{ t('dieselBill') }}</div>
+                  @if (dieselBillFile(); as f) {
+                    <div class="text-[11px] text-emerald-700 dark:text-emerald-400 truncate">{{ f.name }} · {{ formatSize(f.size) }}</div>
+                  } @else {
+                    <label class="text-[11px] text-blue-600 hover:underline cursor-pointer inline-block">
+                      {{ t('chooseFile') }}
+                      <input type="file" class="hidden" accept="image/*,.pdf" (change)="onPickSlip('diesel', $event)" />
+                    </label>
+                  }
+                </div>
+                @if (dieselBillFile()) {
+                  <button type="button" (click)="clearSlip('diesel')" [attr.aria-label]="t('removeFile')"
+                          class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ff-text-muted)] hover:text-rose-600 shrink-0">
+                    <span class="material-icons text-base">close</span>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- Action Footer -->
         <div class="pt-4 border-t border-[var(--ff-border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div class="text-xs text-[var(--ff-text-muted)]">Estimated Invoice Total (incl. {{ gstPercentage || 0 }}% GST)</div>
+            <div class="text-xs text-[var(--ff-text-muted)]">{{ t('estimatedTotal') }} ({{ gstPercentage || 0 }}% GST)</div>
             <div class="text-xl sm:text-2xl font-extrabold tabular-nums text-[var(--ff-text-primary)]">
               ₹{{ estimatedTotal() | number:'1.2-2' }}
             </div>
@@ -277,17 +371,17 @@
           <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
             <button type="button" (click)="submit('SAVE')" [disabled]="saving()"
                     class="w-full sm:w-auto h-11 px-4 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-[var(--ff-text-primary)] text-xs font-bold hover:bg-[var(--ff-surface-hover)] disabled:opacity-50">
-              Save Trip
+              {{ t('saveTrip') }}
             </button>
             <button type="submit" [disabled]="saving()"
                     class="w-full sm:w-auto h-11 px-4 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-400 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/30 disabled:opacity-50">
-              Save &amp; Complete
+              {{ t('saveComplete') }}
             </button>
             @if (showBilling()) {
               <button type="button" (click)="submit('BILL')" [disabled]="saving()"
                       class="w-full sm:w-auto h-11 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow disabled:opacity-50 flex items-center justify-center gap-1.5">
                 <span class="material-icons text-sm">picture_as_pdf</span>
-                <span>{{ saving() ? 'Saving…' : 'Save, Bill & Download PDF' }}</span>
+                <span>{{ saving() ? t('saving') : t('saveBillPdf') }}</span>
               </button>
             }
           </div>
