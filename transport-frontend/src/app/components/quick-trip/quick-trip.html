@@ -62,24 +62,40 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
               <span>Customer *</span>
-              <select [(ngModel)]="customerId" name="customerId" required
-                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option [ngValue]="null">Choose customer…</option>
-                @for (c of customers(); track c.id) {
-                  <option [ngValue]="c.id">{{ c.name }}</option>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select [(ngModel)]="customerId" name="customerId" required
+                        class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option [ngValue]="null">Choose customer…</option>
+                  @for (c of customers(); track c.id) {
+                    <option [ngValue]="c.id">{{ c.name }}</option>
+                  }
+                </select>
+                @if (qcService.canCreate('customer')) {
+                  <button type="button" (click)="addQuick('customer')" title="Add new customer" aria-label="Add new customer"
+                          class="w-11 h-11 shrink-0 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-center justify-center">
+                    <span class="material-icons text-xl">add</span>
+                  </button>
                 }
-              </select>
+              </div>
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
               <span>Material *</span>
-              <select [ngModel]="materialId" (ngModelChange)="onMaterialChange($event)" name="materialId" required
-                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option [ngValue]="null">Choose material…</option>
-                @for (m of materials(); track m.id) {
-                  <option [ngValue]="m.id">{{ m.name }}</option>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select [ngModel]="materialId" (ngModelChange)="onMaterialChange($event)" name="materialId" required
+                        class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option [ngValue]="null">Choose material…</option>
+                  @for (m of materials(); track m.id) {
+                    <option [ngValue]="m.id">{{ m.name }}</option>
+                  }
+                </select>
+                @if (qcService.canCreate('material')) {
+                  <button type="button" (click)="addQuick('material')" title="Add new material" aria-label="Add new material"
+                          class="w-11 h-11 shrink-0 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-center justify-center">
+                    <span class="material-icons text-xl">add</span>
+                  </button>
                 }
-              </select>
+              </div>
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
@@ -97,13 +113,21 @@
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
               <span>Lorry *</span>
-              <select [ngModel]="vehicleId" (ngModelChange)="onVehicleChange($event)" name="vehicleId" required
-                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option [ngValue]="null">Choose lorry…</option>
-                @for (v of vehicles(); track v.id) {
-                  <option [ngValue]="v.id">{{ v.code || v.name }}{{ v.wheelCount ? ' (' + v.wheelCount + 'W)' : '' }}</option>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select [ngModel]="vehicleId" (ngModelChange)="onVehicleChange($event)" name="vehicleId" required
+                        class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option [ngValue]="null">Choose lorry…</option>
+                  @for (v of vehicles(); track v.id) {
+                    <option [ngValue]="v.id">{{ v.code || v.name }}{{ v.wheelCount ? ' (' + v.wheelCount + 'W)' : '' }}</option>
+                  }
+                </select>
+                @if (qcService.canCreate('vehicle')) {
+                  <button type="button" (click)="addQuick('vehicle')" title="Add new lorry" aria-label="Add new lorry"
+                          class="w-11 h-11 shrink-0 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-center justify-center">
+                    <span class="material-icons text-xl">add</span>
+                  </button>
                 }
-              </select>
+              </div>
             </label>
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
@@ -113,16 +137,24 @@
                   <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">Regular driver</span>
                 }
               </span>
-              <select [(ngModel)]="driverId" name="driverId"
-                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option [ngValue]="null">Choose driver…</option>
-                @for (d of drivers(); track d.id) {
-                  <option [ngValue]="d.id">{{ d.name }}{{ d.id === regularDriverId() ? ' (Regular)' : '' }}</option>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select [(ngModel)]="driverId" name="driverId"
+                        class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option [ngValue]="null">Choose driver…</option>
+                  @for (d of drivers(); track d.id) {
+                    <option [ngValue]="d.id">{{ d.name }}{{ d.id === regularDriverId() ? ' (Regular)' : '' }}</option>
+                  }
+                </select>
+                @if (qcService.canCreate('driver')) {
+                  <button type="button" (click)="addQuick('driver')" title="Add new driver" aria-label="Add new driver"
+                          class="w-11 h-11 shrink-0 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-center justify-center">
+                    <span class="material-icons text-xl">add</span>
+                  </button>
                 }
-              </select>
+              </div>
               @if (!drivers().length) {
                 <span class="text-[11px] font-normal text-amber-700 dark:text-amber-400">
-                  No active drivers found — add one in <a routerLink="/drivers" class="underline font-semibold">Driver Master</a>.
+                  No active drivers found — tap <strong>+</strong> or add one in <a routerLink="/drivers" class="underline font-semibold">Driver Master</a>.
                 </span>
               }
             </label>
@@ -157,13 +189,21 @@
 
             <label class="flex flex-col gap-1 text-xs font-semibold text-[var(--ff-text-primary)] min-w-0">
               <span>Quarry (Optional)</span>
-              <select [(ngModel)]="quarryId" name="quarryId"
-                      class="w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
-                <option [ngValue]="null">None</option>
-                @for (q of quarries(); track q.id) {
-                  <option [ngValue]="q.id">{{ q.name }}</option>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select [(ngModel)]="quarryId" name="quarryId"
+                        class="flex-1 w-full min-w-0 h-11 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] px-3 text-sm font-normal text-[var(--ff-text-primary)]">
+                  <option [ngValue]="null">None</option>
+                  @for (q of quarries(); track q.id) {
+                    <option [ngValue]="q.id">{{ q.name }}</option>
+                  }
+                </select>
+                @if (qcService.canCreate('quarry')) {
+                  <button type="button" (click)="addQuick('quarry')" title="Add new quarry" aria-label="Add new quarry"
+                          class="w-11 h-11 shrink-0 rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-card)] text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-center justify-center">
+                    <span class="material-icons text-xl">add</span>
+                  </button>
                 }
-              </select>
+              </div>
             </label>
           </div>
         </section>
@@ -256,3 +296,7 @@
     }
   </div>
 </div>
+
+@if (qc.open(); as q) {
+  <app-quick-create [kind]="q.kind" [prefill]="q.text" [context]="q.context" (saved)="qc.done($event)" (closed)="qc.cancel()" />
+}

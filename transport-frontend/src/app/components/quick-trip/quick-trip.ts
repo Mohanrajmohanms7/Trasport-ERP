@@ -7,11 +7,12 @@ import { FfNotificationService } from '../../shared-ui/infrastructure/services/f
 import { AppConfirmService } from '../../shared/confirmation-dialog/app-confirm.service';
 import { PermissionStore } from '../../shared/permissions/permission-store.service';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
+import { QuickCreateComponent, QuickCreateHost, QuickCreateService, QuickKind } from '../../shared/quick-create/quick-create';
 
 @Component({
   selector: 'app-quick-trip',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, FormValidationDirective],
+  imports: [CommonModule, FormsModule, RouterModule, FormValidationDirective, QuickCreateComponent],
   templateUrl: './quick-trip.html'
 })
 export class QuickTripComponent implements OnInit {
@@ -19,6 +20,8 @@ export class QuickTripComponent implements OnInit {
   private notify = inject(FfNotificationService);
   private confirm = inject(AppConfirmService);
   readonly perms = inject(PermissionStore);
+  readonly qcService = inject(QuickCreateService);
+  readonly qc = new QuickCreateHost();
 
   customers = signal<any[]>([]);
   materials = signal<any[]>([]);
@@ -94,6 +97,27 @@ export class QuickTripComponent implements OnInit {
     this.http.get<any>('/api/v1/quarries', { params: { size: 500, sort: 'name,asc' } }).subscribe({
       next: r => { this.quarries.set(usable(extract(r))); done(); },
       error: fail('quarries')
+    });
+  }
+
+  addQuick(kind: QuickKind): void {
+    this.qc.start(kind, '', (rec: any) => {
+      if (kind === 'customer') {
+        this.customers.set([...this.customers(), rec].sort((a, b) => (a.name || '').localeCompare(b.name || '')));
+        this.customerId = rec.id;
+      } else if (kind === 'material') {
+        this.materials.set([...this.materials(), rec].sort((a, b) => (a.name || '').localeCompare(b.name || '')));
+        this.onMaterialChange(rec.id);
+      } else if (kind === 'vehicle') {
+        this.vehicles.set([...this.vehicles(), rec].sort((a, b) => (a.code || a.name || '').localeCompare(b.code || b.name || '')));
+        this.onVehicleChange(rec.id);
+      } else if (kind === 'driver') {
+        this.drivers.set([...this.drivers(), rec].sort((a, b) => (a.name || '').localeCompare(b.name || '')));
+        this.driverId = rec.id;
+      } else if (kind === 'quarry') {
+        this.quarries.set([...this.quarries(), rec].sort((a, b) => (a.name || '').localeCompare(b.name || '')));
+        this.quarryId = rec.id;
+      }
     });
   }
 
