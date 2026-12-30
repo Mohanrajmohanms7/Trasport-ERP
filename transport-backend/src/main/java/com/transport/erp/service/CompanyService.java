@@ -73,7 +73,10 @@ public class CompanyService {
         company.setState(companyDetails.getState());
         company.setCountry(companyDetails.getCountry());
         company.setPincode(companyDetails.getPincode());
-        company.setLogo(companyDetails.getLogo());
+        String cleanLogo = com.transport.erp.util.CompanyLogo.normalizeForSave(companyDetails.getLogo());
+        if (cleanLogo != null) {
+            company.setLogo(cleanLogo.isEmpty() ? null : cleanLogo);
+        }
         company.setDigitalSignature(companyDetails.getDigitalSignature());
 
         return companyRepository.save(company);

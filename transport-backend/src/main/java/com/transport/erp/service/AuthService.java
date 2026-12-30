@@ -269,6 +269,9 @@ public class AuthService {
         companyRepository.findById(companyId).ifPresent(c -> {
             brand.put("companyName", c.getName());
             brand.put("companyShortName", c.getDisplayShortName());
+            if (c.getLogo() != null && !c.getLogo().isBlank()) {
+                brand.put("companyLogo", c.getLogo());
+            }
             brand.putAll(subscriptionInfo(c));
         });
         return brand;

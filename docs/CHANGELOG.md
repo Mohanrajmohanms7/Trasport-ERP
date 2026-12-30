@@ -8,6 +8,13 @@ module documents listed in [`README.md`](README.md).
 |---|---|
 | Latest migration on `main` | V92 (role module permissions) |
 
+## 2026-12-30
+- **Feature: Company logo upload & display across app, Platform Admin, Renewal & PDFs** (no migration)
+  - Added reusable `<app-logo-upload>` picker (`shared/logo-upload/logo-upload.ts`) — accepts PNG/JPG/WebP, auto-resizes to max `320×160` px in browser, outputs compact **PNG/JPEG** `data:image/...` URL so OpenPDF/iText Invoice & Proforma PDFs render reliably (zero S3/DevOps needed).
+  - Wired into **Company Settings** (calls `refreshTenantBrand()` right after save) and **Platform Admin** (**Onboarding Step 1** & **Edit Client Profile**).
+  - Returned `companyLogo` from `/api/v1/auth/tenant-brand` and displayed the client logo in the **App Sidebar** & **Renewal** top bar (with existing initials / `TF` fallback).
+  - Added `CompanyLogo.normalizeForSave()` (`CompanyService`, `PlatformAdminServiceImpl`) to validate PNG/JPEG data URLs, block `javascript:` / oversized payloads, and prevent `null` updates from wiping an existing logo.
+
 ## 2026-12-29
 - **Feature: Custom PDF button on Quick Trip completion card** (frontend only, no migration)
   - Reuses the existing `<app-invoice-custom-export>` line-by-line modal on **Quick Trip**'s completion card when `invoiceId` is present (`EN` / `தமிழ்` labels), letting users download an adjusted Custom PDF immediately without leaving Quick Trip (saved invoice remains untouched).

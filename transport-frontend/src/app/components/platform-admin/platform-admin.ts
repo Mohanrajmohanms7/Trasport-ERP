@@ -3,6 +3,7 @@ import { AppConfirmService } from '../../shared/confirmation-dialog/app-confirm.
 import { ClientPlansComponent } from './client-plans/client-plans';
 import { GST_STATUSES, wireGstRegistration } from '../../shared/gst-registration';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
+import { LogoUploadComponent } from '../../shared/logo-upload/logo-upload';
 import { FeatureAccessComponent } from './feature-access/feature-access';
 import { SupportTicketsComponent } from './support-tickets/support-tickets';
 import { HttpClient } from '@angular/common/http';
@@ -33,7 +34,7 @@ import {
 @Component({
   selector: 'app-platform-admin',
   standalone: true,
-imports: [ClientPlansComponent, FormValidationDirective, FeatureAccessComponent, SupportTicketsComponent, 
+imports: [ClientPlansComponent, FormValidationDirective, LogoUploadComponent, FeatureAccessComponent, SupportTicketsComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

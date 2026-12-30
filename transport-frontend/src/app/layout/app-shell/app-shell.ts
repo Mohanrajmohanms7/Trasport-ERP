@@ -241,6 +241,11 @@ export class AppShellComponent implements OnDestroy {
     const b = this.auth.tenantBrand();
     return (b?.shortName || '').toUpperCase();
   });
+  readonly tenantLogo = computed(() => {
+    const roles = this.auth.currentUser()?.roles || [];
+    if (roles.includes('SUPER_ADMIN')) return null;
+    return this.auth.tenantBrand()?.logo || null;
+  });
   readonly tenantFullName = computed(() => {
     const roles = this.auth.currentUser()?.roles || [];
     if (roles.includes('SUPER_ADMIN')) return 'TransaFlow platform administration';

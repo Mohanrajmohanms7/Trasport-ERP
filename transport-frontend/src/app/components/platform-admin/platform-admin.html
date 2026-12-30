@@ -549,7 +549,11 @@
                 <ff-textbox label="Pincode" [required]="true" formControlName="pincode" placeholder="Enter Pincode"></ff-textbox>
                 <ff-textbox label="Website" formControlName="website" placeholder="Enter Website URL"></ff-textbox>
                 <ff-textbox label="Storage Limit" formControlName="storage" placeholder="Enter Storage Limit"></ff-textbox>
-                <ff-textbox label="Logo URL" formControlName="logo" placeholder="Enter Logo URL"></ff-textbox>
+                <div class="md:col-span-3">
+                  <app-logo-upload label="Company Logo (Optional)"
+                                   [value]="companyForm.get('logo')?.value"
+                                   (valueChange)="companyForm.get('logo')?.setValue($event); companyForm.markAsDirty()" />
+                </div>
                 <ff-textbox label="Admin Username (Optional)" formControlName="adminUsername" placeholder="Auto-generated if blank"></ff-textbox>
                 <ff-textbox label="Admin Password (Optional)" formControlName="adminPassword" placeholder="Auto-generated if blank"></ff-textbox>
               </div>
@@ -750,7 +754,11 @@
             <ff-textbox label="Pincode" [required]="true" formControlName="pincode" placeholder="Enter Pincode"></ff-textbox>
             <ff-textbox label="Website URL" formControlName="website" placeholder="Enter Website URL"></ff-textbox>
             <ff-textbox label="Storage Space Limit" formControlName="storage" placeholder="Enter Storage Quota"></ff-textbox>
-            <ff-textbox label="Company Logo URL" formControlName="logo" placeholder="Enter Logo URL"></ff-textbox>
+            <div class="md:col-span-3">
+              <app-logo-upload label="Company Logo"
+                               [value]="companyForm.get('logo')?.value"
+                               (valueChange)="companyForm.get('logo')?.setValue($event); companyForm.markAsDirty()" />
+            </div>
 
             <div class="flex flex-col gap-1 text-xs">
               <label class="text-[10px] font-bold text-slate-400 uppercase">Subscription Plan</label>

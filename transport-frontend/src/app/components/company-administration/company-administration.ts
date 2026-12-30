@@ -1,6 +1,8 @@
 import { FfNotificationService } from '../../shared-ui/infrastructure/services/ff-notification.service';
 import { GST_STATUSES, wireGstRegistration } from '../../shared/gst-registration';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
+import { LogoUploadComponent } from '../../shared/logo-upload/logo-upload';
+import { AuthService } from '../../services/auth.service';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -24,7 +26,7 @@ import {
 @Component({
   selector: 'app-company-administration',
   standalone: true,
-  imports: [FormValidationDirective, 
+  imports: [FormValidationDirective, LogoUploadComponent, 
     CommonModule,
     ReactiveFormsModule,
     MatTabsModule,
@@ -49,6 +51,7 @@ export class CompanyAdministrationComponent implements OnInit {
   }
   readonly gstStatusOpts = GST_STATUSES.map(s => ({ label: s.label, value: s.value }));
   private companyAdminService = inject(CompanyAdminService);
+  private auth = inject(AuthService);
   private fb = inject(FormBuilder);
   private dialog = inject(MatDialog);
 
@@ -213,6 +216,7 @@ export class CompanyAdministrationComponent implements OnInit {
       next: () => {
         this.loading.set(false);
         this.successMessage.set('Company profile updated successfully!');
+        this.auth.refreshTenantBrand();
         this.loadCompany();
       },
       error: (err) => {

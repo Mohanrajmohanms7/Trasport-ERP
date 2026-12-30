@@ -458,7 +458,8 @@ public class PlatformAdminServiceImpl implements PlatformAdminService {
         company.setState(request.getState());
         company.setPincode(request.getPincode());
         company.setWebsite(request.getWebsite());
-        company.setLogo(request.getLogo());
+        String onboardLogo = com.transport.erp.util.CompanyLogo.normalizeForSave(request.getLogo());
+        company.setLogo(onboardLogo == null || onboardLogo.isEmpty() ? null : onboardLogo);
         company.setStorage(request.getStorage() == null || request.getStorage().trim().isEmpty()
                 ? "10 GB" : request.getStorage().trim());
 
@@ -961,7 +962,10 @@ public class PlatformAdminServiceImpl implements PlatformAdminService {
         company.setCity(companyDetails.getCity());
         company.setState(companyDetails.getState());
         company.setPincode(companyDetails.getPincode());
-        company.setLogo(companyDetails.getLogo());
+        String updatedLogo = com.transport.erp.util.CompanyLogo.normalizeForSave(companyDetails.getLogo());
+        if (updatedLogo != null) {
+            company.setLogo(updatedLogo.isEmpty() ? null : updatedLogo);
+        }
         company.setWebsite(companyDetails.getWebsite());
         company.setStorage(companyDetails.getStorage());
 

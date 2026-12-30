@@ -22,6 +22,7 @@ export interface LoginResponse {
 export interface TenantBrand {
   companyName?: string;
   shortName?: string;
+  logo?: string | null;
   subscriptionEndDate?: string | null;
   subscriptionDaysLeft?: number | null;
   subscriptionExpiringSoon?: boolean;
@@ -73,7 +74,7 @@ export class AuthService {
 
   private setBrand(brand: TenantBrand | null): void {
     this.tenantBrand.set(brand);
-    if (brand && (brand.shortName || brand.companyName)) localStorage.setItem('tenantBrand', JSON.stringify(brand));
+    if (brand && (brand.shortName || brand.companyName || brand.logo)) localStorage.setItem('tenantBrand', JSON.stringify(brand));
     else localStorage.removeItem('tenantBrand');
   }
 
@@ -83,6 +84,7 @@ export class AuthService {
     this.http.get<ApiResponse<any>>(`${this.apiUrl}/tenant-brand`).subscribe({
       next: r => this.setBrand(r?.data ? {
         companyName: r.data.companyName, shortName: r.data.companyShortName,
+        logo: r.data.companyLogo || null,
         subscriptionEndDate: r.data.subscriptionEndDate, subscriptionDaysLeft: r.data.subscriptionDaysLeft,
         subscriptionExpiringSoon: r.data.subscriptionExpiringSoon, subscriptionPlan: r.data.subscriptionPlan,
         expiringClients: r.data.expiringClients

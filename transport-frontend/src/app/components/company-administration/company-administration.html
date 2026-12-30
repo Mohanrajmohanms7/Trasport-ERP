@@ -55,7 +55,11 @@
         <!-- 1. Company Profile Viewport -->
         @if (activeTab() === 'profile') {
           <form [formGroup]="companyForm" (ngSubmit)="saveCompany()" class="flex flex-col gap-5 max-w-4xl">
-            
+
+            <app-logo-upload label="Company Logo"
+                             [value]="companyForm.get('logo')?.value"
+                             (valueChange)="companyForm.get('logo')?.setValue($event); companyForm.markAsDirty()" />
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <ff-textbox formControlName="code" label="Company Code" [readonly]="true" prefixIcon="tag" />
               <div class="md:col-span-2">
