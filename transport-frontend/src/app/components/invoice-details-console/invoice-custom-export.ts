@@ -131,7 +131,7 @@ interface Row {
         @if (lineInvoiceId) {
           <button type="button" class="h-10 px-4 rounded-lg border border-[var(--ff-color-primary-600)] text-[var(--ff-color-primary-600)] text-sm font-semibold disabled:opacity-50"
                   [disabled]="busy() || linesInvalid() || !lines().length" (click)="downloadProforma()" data-testid="download-proforma"
-                  title="Same layout as the invoice PDF, titled PROFORMA INVOICE — NOT A TAX INVOICE">Download Proforma (invoice layout)</button>
+                  title="Same layout as the invoice PDF, titled ESTIMATE — NOT A TAX INVOICE">Download Estimate (invoice layout)</button>
         }
         <button type="button" class="h-10 px-4 rounded-lg bg-[var(--ff-color-primary-600)] text-white text-sm font-semibold disabled:opacity-50"
                 [disabled]="busy() || (lineInvoiceId ? (linesInvalid() || !lines().length) : (hasErrors() || !rows().length))" (click)="lineInvoiceId ? downloadLines() : download()">{{ busy() ? 'Preparing…' : 'Download ' + (format === 'pdf' ? 'PDF' : 'Excel') }}</button>

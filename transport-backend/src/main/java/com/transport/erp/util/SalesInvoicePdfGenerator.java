@@ -38,7 +38,7 @@ public final class SalesInvoicePdfGenerator {
         initFonts();
         Document doc = new Document(PageSize.A4, 28, 28, 30, 34);
         PdfWriter writer = PdfWriter.getInstance(doc, os);
-        writer.setPageEvent(new PageEvents(d.isProforma() ? "PROFORMA" : watermarkFor(d.getStatus())));
+        writer.setPageEvent(new PageEvents(d.isProforma() ? "ESTIMATE" : watermarkFor(d.getStatus()), !d.isProforma()));
         doc.addTitle("Tax Invoice " + nz(d.getInvoiceNumber()));
         doc.open();
 
@@ -51,7 +51,7 @@ public final class SalesInvoicePdfGenerator {
         // 1. Title bar
         PdfPTable title = table(new float[]{25, 50, 25});
         title.addCell(cell("", f(8, false, Color.BLACK), Element.ALIGN_LEFT, Rectangle.LEFT | Rectangle.TOP | Rectangle.BOTTOM));
-        PdfPCell t = cell(d.isProforma() ? "P R O F O R M A   I N V O I C E" : "T A X   I N V O I C E", f(14, true, Color.BLACK), Element.ALIGN_CENTER, Rectangle.TOP | Rectangle.BOTTOM);
+        PdfPCell t = cell(d.isProforma() ? "E S T I M A T E" : "T A X   I N V O I C E", f(14, true, Color.BLACK), Element.ALIGN_CENTER, Rectangle.TOP | Rectangle.BOTTOM);
         t.setPaddingTop(6); t.setPaddingBottom(7);
         title.addCell(t);
         title.addCell(cell(d.isProforma() ? "NOT A TAX INVOICE" : "ORIGINAL FOR RECIPIENT", f(7, true, Color.BLACK), Element.ALIGN_RIGHT, Rectangle.RIGHT | Rectangle.TOP | Rectangle.BOTTOM));
@@ -73,7 +73,7 @@ public final class SalesInvoicePdfGenerator {
         head.addCell(co);
 
         PdfPTable facts = table(new float[]{50, 50});
-        fact(facts, d.isProforma() ? "PROFORMA FOR INVOICE" : "INVOICE NO.", d.getInvoiceNumber(), true, true);
+        fact(facts, d.isProforma() ? "ESTIMATE FOR INVOICE" : "INVOICE NO.", d.getInvoiceNumber(), true, true);
         fact(facts, "DATE", date(d.getInvoiceDate()), true, false);
         fact(facts, "BOOKING / ORDER", d.getBookingNumber(), false, true);
         fact(facts, "DUE DATE", date(d.getDueDate()), false, false);
@@ -262,12 +262,12 @@ public final class SalesInvoicePdfGenerator {
         foot.addCell(sign);
         doc.add(foot);
         if (d.isProforma()) {
-            Paragraph pn = new Paragraph("PROFORMA with adjusted figures — NOT a tax invoice. Official invoice " + nz(d.getInvoiceNumber())
-                    + " total: ₹" + money(z(d.getOfficialNetAmount())) + ".", f(8, true, new Color(150, 30, 30)));
+            Paragraph pn = new Paragraph("Estimate only — not a tax invoice. Official invoice " + nz(d.getInvoiceNumber())
+                    + " total: ₹" + money(z(d.getOfficialNetAmount())) + ".", f(8, false, MUTED));
             pn.setAlignment(Element.ALIGN_CENTER); pn.setSpacingBefore(6);
             doc.add(pn);
         }
-        Paragraph cg2 = new Paragraph(d.isProforma() ? "This is a computer-generated proforma." : "This is a computer-generated invoice.", f(7, false, MUTED)); cg2.setAlignment(Element.ALIGN_CENTER); cg2.setSpacingBefore(4);
+        Paragraph cg2 = new Paragraph(d.isProforma() ? "This is a computer-generated estimate." : "This is a computer-generated invoice.", f(7, false, MUTED)); cg2.setAlignment(Element.ALIGN_CENTER); cg2.setSpacingBefore(4);
         doc.add(cg2);
         doc.close();
     }
@@ -275,13 +275,15 @@ public final class SalesInvoicePdfGenerator {
     // ------------------------------------------------------------------ page events: watermark + page number
     private static final class PageEvents extends PdfPageEventHelper {
         private final String mark;
-        PageEvents(String mark) { this.mark = mark; }
+        private final boolean redMark;
+        PageEvents(String mark, boolean redMark) { this.mark = mark; this.redMark = redMark; }
         @Override public void onEndPage(PdfWriter w, Document doc) {
             PdfContentByte cb = w.getDirectContentUnder();
             if (mark != null) {
                 cb.saveState();
-                PdfGState gs = new PdfGState(); gs.setFillOpacity(0.12f); cb.setGState(gs);
-                cb.beginText(); cb.setFontAndSize(BOLD, 90); cb.setColorFill(new Color(200, 30, 30));
+                PdfGState gs = new PdfGState(); gs.setFillOpacity(redMark ? 0.12f : 0.09f); cb.setGState(gs);
+                cb.beginText(); cb.setFontAndSize(BOLD, 90);
+                cb.setColorFill(redMark ? new Color(200, 30, 30) : new Color(110, 110, 110));
                 cb.showTextAligned(Element.ALIGN_CENTER, mark, doc.getPageSize().getWidth() / 2, doc.getPageSize().getHeight() / 2, 45);
                 cb.endText(); cb.restoreState();
             }
