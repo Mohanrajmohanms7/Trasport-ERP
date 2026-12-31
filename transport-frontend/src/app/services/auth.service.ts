@@ -130,7 +130,8 @@ export class AuthService {
 
   private persistSession(authData: LoginResponse): void {
     const a: any = authData;
-    this.setBrand({ companyName: a.companyName, shortName: a.companyShortName, subscriptionEndDate: a.subscriptionEndDate,
+    this.setBrand({ companyName: a.companyName, shortName: a.companyShortName, logo: a.companyLogo || null,
+      subscriptionEndDate: a.subscriptionEndDate,
       subscriptionDaysLeft: a.subscriptionDaysLeft, subscriptionExpiringSoon: a.subscriptionExpiringSoon, subscriptionPlan: a.subscriptionPlan });
     localStorage.setItem('token', authData.token);
     localStorage.setItem('refreshToken', authData.refreshToken);

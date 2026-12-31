@@ -45,6 +45,7 @@ export class RenewalComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.authService.refreshTenantBrand();
     this.loadPlans();
   }
 

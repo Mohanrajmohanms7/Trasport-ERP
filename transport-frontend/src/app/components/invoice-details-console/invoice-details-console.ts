@@ -671,6 +671,9 @@ export class InvoiceDetailsConsoleComponent implements OnInit {
       <body>
         <div class="header">
           <div class="company">
+            ${data.companyLogo && /^data:image\/(png|jpeg|jpg);base64,/i.test(data.companyLogo)
+              ? `<img src="${data.companyLogo}" alt="Company logo" style="max-width:110px;max-height:56px;object-fit:contain;margin-bottom:6px;display:block;" />`
+              : ''}
             <h2>${data.companyName || 'TRANSAFLOW TRANSPORT ERP'}</h2>
             <div>${data.companyAddress || ''}</div>
             <div>Phone: ${data.companyPhone || ''} | Email: ${data.companyEmail || ''}</div>

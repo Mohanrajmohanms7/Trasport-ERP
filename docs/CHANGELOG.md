@@ -8,6 +8,11 @@ module documents listed in [`README.md`](README.md).
 |---|---|
 | Latest migration on `main` | V92 (role module permissions) |
 
+## 2026-12-31
+- **Fix: show company logo on Invoices Print view & Renewal page after login** (frontend only, no migration)
+  - Rendered `data.companyLogo` (validated PNG/JPEG data URL) in `invoice-details-console` `buildPrintHtml()`.
+  - Preserved `companyLogo` in `AuthService.persistSession()` and called `refreshTenantBrand()` on `RenewalComponent.ngOnInit()` so expired users see their logo immediately on `/renewal`.
+
 ## 2026-12-30
 - **Feature: Company logo upload & display across app, Platform Admin, Renewal & PDFs** (no migration)
   - Added reusable `<app-logo-upload>` picker (`shared/logo-upload/logo-upload.ts`) — accepts PNG/JPG/WebP, auto-resizes to max `320×160` px in browser, outputs compact **PNG/JPEG** `data:image/...` URL so OpenPDF/iText Invoice & Proforma PDFs render reliably (zero S3/DevOps needed).
