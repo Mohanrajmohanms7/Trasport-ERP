@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FfNotificationService } from '../../shared-ui/infrastructure/services/ff-notification.service';
+import { LogoPreviewService } from '../../shared/logo-upload/logo-preview';
 
 @Component({
   selector: 'app-renewal',
@@ -22,6 +23,7 @@ import { FfNotificationService } from '../../shared-ui/infrastructure/services/f
 export class RenewalComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
+  readonly logoPreview = inject(LogoPreviewService);
   private notify = inject(FfNotificationService);
 
   plans = signal<any[]>([]);

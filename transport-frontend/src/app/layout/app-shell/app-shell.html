@@ -15,7 +15,9 @@
       <div class="flex items-center gap-3 overflow-hidden" [class.justify-center]="navCollapsed()">
         <div class="app-nav-chip flex items-center justify-center shrink-0 select-none">
           @if (tenantLogo(); as logo) {
-            <img [src]="logo" [alt]="tenantFullName() || 'Company logo'" class="w-10 h-10 object-contain rounded-[10px] bg-white p-0.5" />
+            <img [src]="logo" [alt]="tenantFullName() || 'Company logo'" title="Click to preview logo"
+                 (click)="logoPreview.open(logo, tenantFullName() || 'Company Logo'); $event.stopPropagation()"
+                 class="w-10 h-10 object-contain rounded-[10px] bg-white p-0.5 cursor-zoom-in hover:opacity-90 transition" />
           } @else if (navCollapsed() && tenantInitials()) {
             <span class="app-tenant-chip-text" [class.app-tenant-chip-text--long]="tenantInitials().length > 3">{{ tenantInitials() }}</span>
           } @else {

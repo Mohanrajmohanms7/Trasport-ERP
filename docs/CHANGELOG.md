@@ -9,6 +9,9 @@ module documents listed in [`README.md`](README.md).
 | Latest migration on `main` | V92 (role module permissions) |
 
 ## 2026-12-31
+- **Feature: Click-to-preview popup for company logos** (frontend only, no migration)
+  - Added shared `LogoPreviewService` & `<app-logo-preview-host>` (`shared/logo-upload/logo-preview.ts`) mounted once in `app.html` with large preview, **Download** button, **Close**, backdrop click & `Esc` support.
+  - Enabled on all logo thumbnails: `<app-logo-upload>` (**Company Settings** & **Platform Admin** onboarding/edit), **Platform Admin → Clients table**, **App Sidebar**, and **Renewal page**.
 - **Fix: show company logo on Invoices Print view & Renewal page after login** (frontend only, no migration)
   - Rendered `data.companyLogo` (validated PNG/JPEG data URL) in `invoice-details-console` `buildPrintHtml()`.
   - Preserved `companyLogo` in `AuthService.persistSession()` and called `refreshTenantBrand()` on `RenewalComponent.ngOnInit()` so expired users see their logo immediately on `/renewal`.

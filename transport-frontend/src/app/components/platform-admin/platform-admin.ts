@@ -4,6 +4,7 @@ import { ClientPlansComponent } from './client-plans/client-plans';
 import { GST_STATUSES, wireGstRegistration } from '../../shared/gst-registration';
 import { FormValidationDirective } from '../../shared/form-validation.directive';
 import { LogoUploadComponent } from '../../shared/logo-upload/logo-upload';
+import { LogoPreviewService } from '../../shared/logo-upload/logo-preview';
 import { FeatureAccessComponent } from './feature-access/feature-access';
 import { SupportTicketsComponent } from './support-tickets/support-tickets';
 import { HttpClient } from '@angular/common/http';
@@ -304,6 +305,7 @@ imports: [ClientPlansComponent, FormValidationDirective, LogoUploadComponent, Fe
 })
 export class PlatformAdminComponent implements OnInit {
   /** Pop-up notifications: errors (e.g. a refused client edit) must be visible, not only in the page banner. */
+  readonly logoPreview = inject(LogoPreviewService);
   private toast = inject(FfNotificationService);
   readonly gstStatuses = GST_STATUSES;
   private appConfirm = inject(AppConfirmService);

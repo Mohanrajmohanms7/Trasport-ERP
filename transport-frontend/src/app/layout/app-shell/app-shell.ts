@@ -10,6 +10,7 @@ import { Subject, forkJoin, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, switchMap, catchError, takeUntil } from 'rxjs/operators';
 import { FfThemeService } from '../../shared-ui/infrastructure/services/ff-theme.service';
 import { AuthService } from '../../services/auth.service';
+import { LogoPreviewService } from '../../shared/logo-upload/logo-preview';
 import { MasterService } from '../../services/master.service';
 import { BookingMgmtService } from '../../services/booking-mgmt.service';
 import { TripMgmtService } from '../../services/trip-mgmt.service';
@@ -241,6 +242,7 @@ export class AppShellComponent implements OnDestroy {
     const b = this.auth.tenantBrand();
     return (b?.shortName || '').toUpperCase();
   });
+  readonly logoPreview = inject(LogoPreviewService);
   readonly tenantLogo = computed(() => {
     const roles = this.auth.currentUser()?.roles || [];
     if (roles.includes('SUPER_ADMIN')) return null;

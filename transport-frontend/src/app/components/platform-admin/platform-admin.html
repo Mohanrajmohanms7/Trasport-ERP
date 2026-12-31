@@ -818,7 +818,9 @@
                 <td class="p-2.5 font-mono font-bold">{{ item.code }}</td>
                 <td class="p-2.5 font-semibold">
                   <div class="flex items-center gap-1.5">
-                    <img *ngIf="item.logo" [src]="item.logo" class="w-5 h-5 rounded-full object-cover ring-1 ring-slate-200">
+                    <img *ngIf="item.logo" [src]="item.logo" [alt]="item.name" title="Click to preview logo"
+                         (click)="logoPreview.open(item.logo, item.name); $event.stopPropagation()"
+                         class="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 cursor-zoom-in hover:scale-110 transition">
                     <span *ngIf="!item.logo" class="min-w-[2.25rem] h-6 px-1.5 rounded-md bg-[#172231] text-[#f5a524] flex items-center justify-center text-[10px] font-bold tracking-wide">{{ item.shortName || (item.name || '?').charAt(0) }}</span>
                     <span>{{ item.name }}</span>
                   </div>

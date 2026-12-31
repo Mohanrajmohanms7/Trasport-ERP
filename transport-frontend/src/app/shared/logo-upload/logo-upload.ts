@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { LogoPreviewService } from './logo-preview';
 
 /**
  * Reusable Company Logo picker.
@@ -14,7 +15,10 @@ import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
     <div class="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-hover)] p-3">
       <div class="w-20 h-14 rounded-lg border border-[var(--ff-border-default)] bg-white flex items-center justify-center overflow-hidden shrink-0">
         @if (value) {
-          <img [src]="value" alt="Company logo preview" class="max-w-full max-h-full object-contain p-1" />
+          <button type="button" (click)="logoPreview.open(value, label)" title="Click to preview" aria-label="Preview logo"
+                  class="w-full h-full flex items-center justify-center cursor-zoom-in hover:opacity-90 transition">
+            <img [src]="value" alt="Company logo preview" class="max-w-full max-h-full object-contain p-1" />
+          </button>
         } @else {
           <span class="material-icons text-slate-300 text-2xl">business</span>
         }
@@ -48,6 +52,7 @@ import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
   `
 })
 export class LogoUploadComponent {
+  readonly logoPreview = inject(LogoPreviewService);
   @Input() label = 'Company Logo';
   @Input() value: string | null | undefined = '';
   @Output() valueChange = new EventEmitter<string>();
